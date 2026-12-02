@@ -25,6 +25,15 @@ mpdf() {   # $1 markdown, $2 pdf, $3 title, $4 resource dir
     --resource-path="$4" --css "$MCSS" --metadata title="$3" -V title= -o /tmp/ccn-man.html
   "$CHROME" --headless --no-sandbox --disable-gpu --no-pdf-header-footer --print-to-pdf="$2" /tmp/ccn-man.html 2>/dev/null
 }
+# manual as separate HTML pages (self-contained: style and logo inside each page; links between pages)
+mkdir -p man/html
+cd man/html-src
+for f in *.md; do
+  t="${f%.md}"; [ "$t" = index ] && t="CCN Drive Tiny manual"
+  pandoc -f markdown+hard_line_breaks-yaml_metadata_block-multiline_tables-simple_tables "$f" -s --embed-resources \
+    --resource-path=. --css "$MCSS" --metadata title="$t" -V title= -o "../html/${f%.md}.html"
+done
+cd ../..
 mkdir -p man/pdf
 cd man/pdf-src
 for f in *.md; do mpdf "$f" "../pdf/${f%.md}.pdf" "${f%.md}" .; done

@@ -9,7 +9,7 @@
 | **Customer installation guide** (Mac and Windows) | customers | `customer-installation-guide.md`, `.pdf` |
 | **Functional specification** | CCN | `functional-specification.md`, `.pdf` |
 | **Implementation specification** (with diagrams) | CCN | `implementation-specification.md`, `.pdf` |
-| **Manual**, one page per function, script, web call and file | CCN | `man/*.md`, `man/pdf/*.pdf`; all in one: `ccn-drive-tiny-manual.pdf`; index: `man/index.md` |
+| **Manual**, one page per function, script, web call and file | CCN | **`man/html/*.html` (one HTML page each, Unix style; start at `man/html/index.html`)**, `man/*.md`, `man/pdf/*.pdf`, `man/roff/` (for the `man` command); all in one: `ccn-drive-tiny-manual.pdf` |
 | **System requirements and limitations** | CCN and customers | `system-requirements-and-limitations.md`, `.pdf` |
 | **The Wolfram side and the notebooks** | the owner | `wolfram-and-notebooks.md`, `.pdf` |
 | **Runbook**: the complete process, to repeat it | the owner | `ccn-drive-tiny-runbook.md`, `.pdf` |

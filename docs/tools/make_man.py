@@ -309,7 +309,7 @@ def linkify(text, mode):
         label = f"{m.group(1)}({m.group(2)})"
         if not stem or mode == "plain":
             return f"**{label}**" if stem else label
-        target = {"md": f"{stem}.md", "pdf": f"{stem}.pdf", "anchor": f"#{stem}"}[mode]
+        target = {"md": f"{stem}.md", "pdf": f"{stem}.pdf", "html": f"{stem}.html", "anchor": f"#{stem}"}[mode]
         return f"[{label}]({target})"
     out, inside = [], False
     for line in text.split("\n"):          # never inside code blocks
@@ -341,6 +341,12 @@ for file, name, sec, summ, body in P:
     with open(os.path.join(OUT, file), "w") as f:
         f.write(pages_md[stem])
 
+os.makedirs(os.path.join(OUT, "html-src"), exist_ok=True)
+for file, name, sec, summ, body in P:
+    stem = file[:-3]
+    t, head = headline(stem, sec)
+    with open(os.path.join(OUT, "html-src", stem + ".md"), "w") as f:
+        f.write(f'<p class="nav"><a href="index.html">CCN Drive Tiny manual</a></p>\n\n{LOGO.replace("../", "../../")}\n\n{head}\n\n{linkify(body, "html")}\n{footline(stem, sec)}\n{FOOT}')
 os.makedirs(os.path.join(OUT, "pdf-src"), exist_ok=True)
 for stem, text in pages_pdf.items():
     with open(os.path.join(OUT, "pdf-src", stem + ".md"), "w") as f:
@@ -348,16 +354,16 @@ for stem, text in pages_pdf.items():
 
 
 def index(mode):
-    ext = {"md": ".md", "anchor": None}[mode]
+    pass
     lines = [LOGO, "", '<div class="manhead"><span>INTRO(0)</span><span>CCN Drive Tiny Manual</span><span>INTRO(0)</span></div>', "",
-             "## NAME", "", "**CCN Drive Tiny manual** — one page per function, script, web call and file, like a Linux manual.", "",
+             "## NAME", "", "**CCN Drive Tiny manual** — one page per function, script, web call and file, in the style of the Unix manual pages.", "",
              "## SECTIONS", ""]
     for sec in ["7", "3W", "1", "3S", "5"]:
         lines.append(f"### Section {sec}: {SECTIONS[sec]}\n")
         for file, name, s, summ, body in P:
             if s == sec:
                 stem = file[:-3]
-                target = f"{stem}.md" if mode == "md" else f"#{stem}"
+                target = {"md": f"{stem}.md", "html": f"{stem}.html"}.get(mode, f"#{stem}")
                 lines.append(f"- [{name}({sec})]({target}) — {summ}")
         lines.append("")
     lines += ["## READING THEM IN A TERMINAL", "", "The same pages in Linux man format are in `docs/man/roff/`:", "",
@@ -365,6 +371,8 @@ def index(mode):
     return "\n".join(lines)
 
 
+with open(os.path.join(OUT, "html-src", "index.md"), "w") as f:
+    f.write(index("html").replace("../ccn-brand-stacked.png", "../../ccn-brand-stacked.png") + FOOT)
 with open(os.path.join(OUT, "index.md"), "w") as f:
     f.write(index("md") + FOOT)
 with open(os.path.join(OUT, "all.md.src"), "w") as f:

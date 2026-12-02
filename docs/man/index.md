@@ -4,7 +4,7 @@
 
 ## NAME
 
-**CCN Drive Tiny manual** — one page per function, script, web call and file, like a Linux manual.
+**CCN Drive Tiny manual** — one page per function, script, web call and file, in the style of the Unix manual pages.
 
 ## SECTIONS
 
