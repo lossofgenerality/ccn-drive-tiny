@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# mock_drivekernel.py(1)
-
-`mock_drivekernel.py(1)` · CCN Drive Tiny manual · Commands and scripts · `mock_drivekernel.py(1)`
+<div class="manhead"><span>MOCK_DRIVEKERNEL.PY(1)</span><span>CCN Drive Tiny Manual</span><span>MOCK_DRIVEKERNEL.PY(1)</span></div>
 
 ## NAME
 
@@ -24,7 +22,9 @@ Serves `mode=ping` and `mode=put` on `127.0.0.1:<port>` (8765) like DriveKernel:
 
 ## SEE ALSO
 
-test_macos_uploader.sh(1)
+[test_macos_uploader.sh(1)](test_macos_uploader.sh.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>MOCK_DRIVEKERNEL.PY(1)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026

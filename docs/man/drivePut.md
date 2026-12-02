@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# drivePut(3W)
-
-`drivePut(3W)` · CCN Drive Tiny manual · Wolfram Language functions · `drivePut(3W)`
+<div class="manhead"><span>DRIVEPUT(3W)</span><span>CCN Drive Tiny Manual</span><span>DRIVEPUT(3W)</span></div>
 
 ## NAME
 
@@ -16,7 +14,7 @@ drivePut[<|"id" -> …, "key" -> …, "name" -> …, "sha256" -> …, "data" -> 
 
 ## DESCRIPTION
 
-The work behind `mode=put`. In order: driveKeyQ(3W); base64 decoding; the size against `driveMaxBytes`; the SHA-256; the folder from driveStamp(3W) and the name from driveSafeName(3W); `CloudExport` of the bytes (format `"Byte"`, or `"String"` for an empty file) with "Read" for `ccn2-insiders`; `FileExistsQ` on the result; driveShareFolders(3W) on the inbox, the customer's folder and the new folder.
+The work behind `mode=put`. In order: [driveKeyQ(3W)](driveKeyQ.md); base64 decoding; the size against `driveMaxBytes`; the SHA-256; the folder from [driveStamp(3W)](driveStamp.md) and the name from [driveSafeName(3W)](driveSafeName.md); `CloudExport` of the bytes (format `"Byte"`, or `"String"` for an empty file) with "Read" for `ccn2-insiders`; `FileExistsQ` on the result; [driveShareFolders(3W)](driveShareFolders.md) on the inbox, the customer's folder and the new folder.
 
 ## ARGUMENTS
 
@@ -24,7 +22,7 @@ The work behind `mode=put`. In order: driveKeyQ(3W); base64 decoding; the size a
 
 ## RETURN VALUE
 
-`<|"ok" -> True, "stored" -> path, "address" -> url, "bytes" -> n, "sha256" -> hex|>`, or driveFail(3W).
+`<|"ok" -> True, "stored" -> path, "address" -> url, "bytes" -> n, "sha256" -> hex|>`, or [driveFail(3W)](driveFail.md).
 
 ## ERRORS
 
@@ -40,7 +38,9 @@ The work behind `mode=put`. In order: driveKeyQ(3W); base64 decoding; the size a
 
 ## SEE ALSO
 
-drivekernel-put(7), driveHandle(3W)
+[drivekernel-put(7)](drivekernel-put.md), [driveHandle(3W)](driveHandle.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>DRIVEPUT(3W)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026

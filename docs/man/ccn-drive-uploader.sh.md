@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# ccn-drive-uploader.sh(1)
-
-`ccn-drive-uploader.sh(1)` · CCN Drive Tiny manual · Commands and scripts · `ccn-drive-uploader.sh(1)`
+<div class="manhead"><span>CCN-DRIVE-UPLOADER.SH(1)</span><span>CCN Drive Tiny Manual</span><span>CCN-DRIVE-UPLOADER.SH(1)</span></div>
 
 ## NAME
 
@@ -17,7 +15,7 @@ ONCE=1 SKIP_MOUNT=1 CCN_DRIVE_APP=<dir> CCN_DRIVE_LOG=<file> bash ccn-drive-uplo
 
 ## DESCRIPTION
 
-Reads the configuration and the key; every `POLL_SECONDS` (5) mounts the drive if needed (ensure_volume(3S)) and runs one_pass(3S): each file not in `Uploaded` or `Too large`, not hidden, not an Office lock file (`~$…`) and not a partial download (`.tmp`, `.part`, `.crdownload`), unchanged for `SETTLE_SECONDS` (5), is sent (upload(3S)) and moved to `Uploaded` on success, with the address in the log.
+Reads the configuration and the key; every `POLL_SECONDS` (5) mounts the drive if needed ([ensure_volume(3S)](ensure_volume.md)) and runs [one_pass(3S)](one_pass.md): each file not in `Uploaded` or `Too large`, not hidden, not an Office lock file (`~$…`) and not a partial download (`.tmp`, `.part`, `.crdownload`), unchanged for `SETTLE_SECONDS` (5), is sent ([upload(3S)](upload.md)) and moved to `Uploaded` on success, with the address in the log.
 
 ## ARGUMENTS
 
@@ -43,7 +41,9 @@ tail -n 3 ~/Library/Logs/CCN\ Drive\ Tiny.log
 
 ## SEE ALSO
 
-one_pass(3S), upload(3S), install.sh(1), drivekernel-put(7)
+[one_pass(3S)](one_pass.md), [upload(3S)](upload.md), [install.sh(1)](install.sh.md), [drivekernel-put(7)](drivekernel-put.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>CCN-DRIVE-UPLOADER.SH(1)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026

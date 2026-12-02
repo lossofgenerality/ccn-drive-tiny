@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# driveIdQ(3W)
-
-`driveIdQ(3W)` · CCN Drive Tiny manual · Wolfram Language functions · `driveIdQ(3W)`
+<div class="manhead"><span>DRIVEIDQ(3W)</span><span>CCN Drive Tiny Manual</span><span>DRIVEIDQ(3W)</span></div>
 
 ## NAME
 
@@ -40,7 +38,9 @@ driveIdQ["-x"]       (* False *)
 
 ## SEE ALSO
 
-driveKeyQ(3W), driveAddCustomer(3W)
+[driveKeyQ(3W)](driveKeyQ.md), [driveAddCustomer(3W)](driveAddCustomer.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>DRIVEIDQ(3W)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026

@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# Write-Log(3S)
-
-`Write-Log(3S)` · CCN Drive Tiny manual · Shell and PowerShell functions · `Write-Log(3S)`
+<div class="manhead"><span>WRITE-LOG(3S)</span><span>CCN Drive Tiny Manual</span><span>WRITE-LOG(3S)</span></div>
 
 ## NAME
 
@@ -28,7 +26,9 @@ Nothing.
 
 ## SEE ALSO
 
-ccn-drive-uploader.ps1(1)
+[ccn-drive-uploader.ps1(1)](ccn-drive-uploader.ps1.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>WRITE-LOG(3S)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026

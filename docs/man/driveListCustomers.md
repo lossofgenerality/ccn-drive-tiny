@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# driveListCustomers(3W)
-
-`driveListCustomers(3W)` · CCN Drive Tiny manual · Wolfram Language functions · `driveListCustomers(3W)`
+<div class="manhead"><span>DRIVELISTCUSTOMERS(3W)</span><span>CCN Drive Tiny Manual</span><span>DRIVELISTCUSTOMERS(3W)</span></div>
 
 ## NAME
 
@@ -28,7 +26,9 @@ Lists each customer's ID, whether active, and when added.
 
 ## SEE ALSO
 
-driveAddCustomer(3W)
+[driveAddCustomer(3W)](driveAddCustomer.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>DRIVELISTCUSTOMERS(3W)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026

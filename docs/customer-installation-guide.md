@@ -60,15 +60,23 @@ Press Return. When the window shows **[Process completed]**, close it.
 
 3.5. **CCN Drive now appears in Finder's sidebar,** under Locations:
 
-![CCN Drive in Finder's sidebar](screenshots/mac-finder-sidebar.png)
+<img src="screenshots/mac-finder-sidebar.png" alt="CCN Drive in Finder's sidebar" width="215">
+
+Open it: the drive holds your files, and the folders **Uploaded** and **Too large**. Here, three files have been sent:
+
+<img src="screenshots/mac-finder-drive.png" alt="CCN Drive in Finder, with Uploaded and Too large" width="486">
 
 3.6. **To check it (optional):** Disk Utility shows CCN Drive as an APFS volume, a disk image mounted at `/Volumes/CCN Drive`:
 
 ![CCN Drive in Disk Utility](screenshots/mac-disk-utility.png)
 
-3.7. **If you run the installer again,** for example to install an update from CCN, it keeps your ID and key:
+3.7. **If you run the installer again,** for example to install an update from CCN, it keeps your ID and key, and prints:
+```
+CCN Drive Tiny: installation
+A configuration already exists; it is kept.
 
-![The installer, run again](screenshots/mac-installer-again.png)
+Done. "CCN Drive" is in Finder's sidebar and in every Save dialogue.
+```
 
 ## 4. Installing on Windows
 

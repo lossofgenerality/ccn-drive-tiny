@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# driveAddCustomer(3W)
-
-`driveAddCustomer(3W)` · CCN Drive Tiny manual · Wolfram Language functions · `driveAddCustomer(3W)`
+<div class="manhead"><span>DRIVEADDCUSTOMER(3W)</span><span>CCN Drive Tiny Manual</span><span>DRIVEADDCUSTOMER(3W)</span></div>
 
 ## NAME
 
@@ -16,7 +14,7 @@ driveAddCustomer[id]
 
 ## DESCRIPTION
 
-Refuses unless signed in to `ccn`, unless `id` is valid (driveIdQ(3W)), and if the customer exists already. Makes a key of 32 random bytes (`GenerateSymmetricKey[]`), written as 64 hexadecimal characters; stores only its SHA-256, active, with the date, in `Drive/customers`; returns the ID and the key.
+Refuses unless signed in to `ccn`, unless `id` is valid ([driveIdQ(3W)](driveIdQ.md)), and if the customer exists already. Makes a key of 32 random bytes (`GenerateSymmetricKey[]`), written as 64 hexadecimal characters; stores only its SHA-256, active, with the date, in `Drive/customers`; returns the ID and the key.
 
 ## ARGUMENTS
 
@@ -42,7 +40,9 @@ The key is shown only here. Copy it, then close the notebook **without saving**.
 
 ## SEE ALSO
 
-driveSetActive(3W), driveListCustomers(3W), drive-notebooks(5)
+[driveSetActive(3W)](driveSetActive.md), [driveListCustomers(3W)](driveListCustomers.md), [drive-notebooks(5)](drive-notebooks.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>DRIVEADDCUSTOMER(3W)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026

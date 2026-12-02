@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# driveAccountQ(3W)
-
-`driveAccountQ(3W)` · CCN Drive Tiny manual · Wolfram Language functions · `driveAccountQ(3W)`
+<div class="manhead"><span>DRIVEACCOUNTQ(3W)</span><span>CCN Drive Tiny Manual</span><span>DRIVEACCOUNTQ(3W)</span></div>
 
 ## NAME
 
@@ -38,7 +36,9 @@ driveAccountQ[]   (* True only when signed in to ccn *)
 
 ## SEE ALSO
 
-ffDriveKernelSave(3W), driveAddCustomer(3W), driveSetActive(3W)
+[ffDriveKernelSave(3W)](ffDriveKernelSave.md), [driveAddCustomer(3W)](driveAddCustomer.md), [driveSetActive(3W)](driveSetActive.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>DRIVEACCOUNTQ(3W)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026

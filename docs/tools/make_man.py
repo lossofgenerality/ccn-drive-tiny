@@ -293,22 +293,97 @@ page("drive-storage.md", "Drive/customers, Drive/inbox", "5", "what DriveKernel 
      see=["drivePut(3W)", "driveCustomers(3W)"], source="Written by DriveKernel and by driveAddCustomer(3W).")
 
 # ---------------- write ----------------
+import re, subprocess
 os.makedirs(OUT, exist_ok=True)
 order = {"7": 0, "3W": 1, "1": 2, "3S": 3, "5": 4}
 P.sort(key=lambda p: (order[p[2]], p[1].lower()))
+STEM = {f[:-3].lower(): f[:-3] for f, *_ in P}
+STEM.update({"drivekernel": "driveKernel"})
+REF = re.compile(r"\b([A-Za-z][A-Za-z0-9_.\-]*)\((1|3W|3S|5|7)\)")
+
+
+def linkify(text, mode):
+    """mode: md (links to .md), pdf (to .pdf), anchor (#stem), plain (bold, no link)."""
+    def rep(m):
+        stem = STEM.get(m.group(1).lower())
+        label = f"{m.group(1)}({m.group(2)})"
+        if not stem or mode == "plain":
+            return f"**{label}**" if stem else label
+        target = {"md": f"{stem}.md", "pdf": f"{stem}.pdf", "anchor": f"#{stem}"}[mode]
+        return f"[{label}]({target})"
+    out, inside = [], False
+    for line in text.split("\n"):          # never inside code blocks
+        if line.startswith("```"):
+            inside = not inside
+            out.append(line)
+            continue
+        out.append(line if inside else REF.sub(rep, line))
+    return "\n".join(out)
+
+
+def headline(name, sec):
+    t = name.split(",")[0].split(" ")[0].upper()
+    return t, f'<div class="manhead"><span>{t}({sec})</span><span>CCN Drive Tiny Manual</span><span>{t}({sec})</span></div>'
+
+
+def footline(name, sec):
+    t = name.split(",")[0].split(" ")[0].upper()
+    return f'<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>{t}({sec})</span></div>'
+
+
+pages_md, pages_pdf, pages_all = {}, {}, []
 for file, name, sec, summ, body in P:
-    title = name.split(",")[0].split(" ")[0]
-    head = f"`{title}({sec})` · CCN Drive Tiny manual · {SECTIONS[sec]} · `{title}({sec})`"
+    stem = file[:-3]
+    t, head = headline(stem, sec)
+    for mode, store in (("md", pages_md), ("pdf", pages_pdf)):
+        store[stem] = f"{LOGO}\n\n{head}\n\n{linkify(body, mode)}\n{footline(stem, sec)}\n{FOOT}"
+    pages_all.append(f'<a id="{stem}"></a>\n\n{LOGO}\n\n{head}\n\n{linkify(body, "anchor")}\n{footline(stem, sec)}\n')
     with open(os.path.join(OUT, file), "w") as f:
-        f.write(f"{LOGO}\n\n# {name}({sec})\n\n{head}\n\n{body}{FOOT}")
-idx = [LOGO, "", "# CCN Drive Tiny manual: the pages", "",
-       "*One page per function, script, web call and file, like a Linux manual. 2 December 2026, version 1.0a2.*", ""]
-for sec in ["7", "3W", "1", "3S", "5"]:
-    idx.append(f"## Section {sec}: {SECTIONS[sec]}\n")
-    for file, name, s, summ, body in P:
-        if s == sec:
-            idx.append(f"- [{name}]({file}) — {summ}")
-    idx.append("")
+        f.write(pages_md[stem])
+
+os.makedirs(os.path.join(OUT, "pdf-src"), exist_ok=True)
+for stem, text in pages_pdf.items():
+    with open(os.path.join(OUT, "pdf-src", stem + ".md"), "w") as f:
+        f.write(text.replace("../ccn-brand-stacked.png", "../../ccn-brand-stacked.png"))
+
+
+def index(mode):
+    ext = {"md": ".md", "anchor": None}[mode]
+    lines = [LOGO, "", '<div class="manhead"><span>INTRO(0)</span><span>CCN Drive Tiny Manual</span><span>INTRO(0)</span></div>', "",
+             "## NAME", "", "**CCN Drive Tiny manual** — one page per function, script, web call and file, like a Linux manual.", "",
+             "## SECTIONS", ""]
+    for sec in ["7", "3W", "1", "3S", "5"]:
+        lines.append(f"### Section {sec}: {SECTIONS[sec]}\n")
+        for file, name, s, summ, body in P:
+            if s == sec:
+                stem = file[:-3]
+                target = f"{stem}.md" if mode == "md" else f"#{stem}"
+                lines.append(f"- [{name}({sec})]({target}) — {summ}")
+        lines.append("")
+    lines += ["## READING THEM IN A TERMINAL", "", "The same pages in Linux man format are in `docs/man/roff/`:", "",
+              "```", "man -M docs/man/roff drivePut          # or: man docs/man/roff/man3/drivePut.3w", "man -M docs/man/roff -k drive         # needs: mandb docs/man/roff", "```", ""]
+    return "\n".join(lines)
+
+
 with open(os.path.join(OUT, "index.md"), "w") as f:
-    f.write("\n".join(idx) + FOOT)
+    f.write(index("md") + FOOT)
+with open(os.path.join(OUT, "all.md.src"), "w") as f:
+    f.write('<a id="index"></a>\n\n' + index("anchor") + "\n" +
+            "".join('\n\n<div style="page-break-before: always"></div>\n\n' + p for p in pages_all) + FOOT)
+
+# Linux man (roff) pages: docs/man/roff/man<1|3|5|7>/<name>.<sec>
+ROFF = os.path.join(OUT, "roff")
+for file, name, sec, summ, body in P:
+    stem = file[:-3]
+    d = os.path.join(ROFF, "man" + sec[0])
+    os.makedirs(d, exist_ok=True)
+    src = re.sub(r"(?m)^## ", "# ", linkify(body, "plain") + "\n## COPYRIGHT\n\n© Computational Classnotes · CC BY-NC-SA 4.0\n")
+    title = stem
+    out = os.path.join(d, f"{stem}.{sec.lower()}")
+    subprocess.run(["pandoc", "-f", "markdown-yaml_metadata_block-multiline_tables-simple_tables", "-s", "-t", "man",
+                    "-M", f"title={title}", "-M", f"section={sec}", "-M", "header=CCN Drive Tiny Manual",
+                    "-M", "footer=CCN Drive Tiny 1.0a2", "-M", "date=2 December 2026", "-o", out], input=src.encode(), check=True)
+    roff = re.sub(r'\.ie "\\f\[CB\]x.*?\.el \\\{\\\n.*?\.\\\}\n', ". ftr V B\n. ftr VI BI\n. ftr VB B\n. ftr VBI BI\n", open(out).read(), flags=re.S)
+    roff = roff.replace("\\f[C]\n", "\\f[R]\n")   # code blocks: plain font (terminals have no constant-width face)
+    open(out, "w").write(roff)
 print(len(P), "pages")

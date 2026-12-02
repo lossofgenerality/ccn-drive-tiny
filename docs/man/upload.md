@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# upload(3S)
-
-`upload(3S)` · CCN Drive Tiny manual · Shell and PowerShell functions · `upload(3S)`
+<div class="manhead"><span>UPLOAD(3S)</span><span>CCN Drive Tiny Manual</span><span>UPLOAD(3S)</span></div>
 
 ## NAME
 
@@ -28,7 +26,9 @@ Prints DriveKernel's reply (or curl's error).
 
 ## SEE ALSO
 
-ccn-drive-uploader.sh(1)
+[ccn-drive-uploader.sh(1)](ccn-drive-uploader.sh.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>UPLOAD(3S)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026

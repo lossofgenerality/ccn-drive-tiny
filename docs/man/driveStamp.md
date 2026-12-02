@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# driveStamp(3W)
-
-`driveStamp(3W)` · CCN Drive Tiny manual · Wolfram Language functions · `driveStamp(3W)`
+<div class="manhead"><span>DRIVESTAMP(3W)</span><span>CCN Drive Tiny Manual</span><span>DRIVESTAMP(3W)</span></div>
 
 ## NAME
 
@@ -28,7 +26,9 @@ A 20-character string.
 
 ## SEE ALSO
 
-drivePut(3W)
+[drivePut(3W)](drivePut.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>DRIVESTAMP(3W)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026

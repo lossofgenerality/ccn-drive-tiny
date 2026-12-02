@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# driveVersion, driveRoot, driveMaxBytes(3W)
-
-`driveVersion(3W)` · CCN Drive Tiny manual · Wolfram Language functions · `driveVersion(3W)`
+<div class="manhead"><span>DRIVE-CONSTANTS(3W)</span><span>CCN Drive Tiny Manual</span><span>DRIVE-CONSTANTS(3W)</span></div>
 
 ## NAME
 
@@ -26,7 +24,9 @@ driveMaxBytes = 10485760
 
 ## SEE ALSO
 
-drivePut(3W), drivekernel-ping(7)
+[drivePut(3W)](drivePut.md), [drivekernel-ping(7)](drivekernel-ping.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>DRIVE-CONSTANTS(3W)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026

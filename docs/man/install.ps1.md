@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# install.cmd, install.ps1(1)
-
-`install.cmd(1)` · CCN Drive Tiny manual · Commands and scripts · `install.cmd(1)`
+<div class="manhead"><span>INSTALL.PS1(1)</span><span>CCN Drive Tiny Manual</span><span>INSTALL.PS1(1)</span></div>
 
 ## NAME
 
@@ -35,7 +33,9 @@ Not yet tried on a Windows PC (2 December 2026).
 
 ## SEE ALSO
 
-ccn-drive-uploader.ps1(1), install.sh(1)
+[ccn-drive-uploader.ps1(1)](ccn-drive-uploader.ps1.md), [install.sh(1)](install.sh.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>INSTALL.PS1(1)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026

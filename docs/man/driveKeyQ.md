@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# driveKeyQ(3W)
-
-`driveKeyQ(3W)` · CCN Drive Tiny manual · Wolfram Language functions · `driveKeyQ(3W)`
+<div class="manhead"><span>DRIVEKEYQ(3W)</span><span>CCN Drive Tiny Manual</span><span>DRIVEKEYQ(3W)</span></div>
 
 ## NAME
 
@@ -37,7 +35,9 @@ A single wrong character, a space or a line break in the key gives False (DriveK
 
 ## SEE ALSO
 
-driveCustomers(3W), drivePut(3W)
+[driveCustomers(3W)](driveCustomers.md), [drivePut(3W)](drivePut.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>DRIVEKEYQ(3W)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026

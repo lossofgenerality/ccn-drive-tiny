@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# Drive/customers, Drive/inbox(5)
-
-`Drive/customers(5)` · CCN Drive Tiny manual · Files and formats · `Drive/customers(5)`
+<div class="manhead"><span>DRIVE-STORAGE(5)</span><span>CCN Drive Tiny Manual</span><span>DRIVE-STORAGE(5)</span></div>
 
 ## NAME
 
@@ -28,11 +26,13 @@ CloudObjects["https://www.wolframcloud.com/obj/ccn/Drive/inbox/ccn-test"]
 
 ## SOURCE
 
-Written by DriveKernel and by driveAddCustomer(3W).
+Written by DriveKernel and by [driveAddCustomer(3W)](driveAddCustomer.md).
 
 ## SEE ALSO
 
-drivePut(3W), driveCustomers(3W)
+[drivePut(3W)](drivePut.md), [driveCustomers(3W)](driveCustomers.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>DRIVE-STORAGE(5)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026

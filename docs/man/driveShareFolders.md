@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# driveShareFolders(3W)
-
-`driveShareFolders(3W)` · CCN Drive Tiny manual · Wolfram Language functions · `driveShareFolders(3W)`
+<div class="manhead"><span>DRIVESHAREFOLDERS(3W)</span><span>CCN Drive Tiny Manual</span><span>DRIVESHAREFOLDERS(3W)</span></div>
 
 ## NAME
 
@@ -36,7 +34,9 @@ Added in 1.0a2 after the first test showed that "Read" on files alone does not l
 
 ## SEE ALSO
 
-driveShareAll(3W), drivePut(3W)
+[driveShareAll(3W)](driveShareAll.md), [drivePut(3W)](drivePut.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>DRIVESHAREFOLDERS(3W)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026

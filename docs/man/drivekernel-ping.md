@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# DriveKernel mode=ping(7)
-
-`DriveKernel(7)` · CCN Drive Tiny manual · Web interface (DriveKernel) · `DriveKernel(7)`
+<div class="manhead"><span>DRIVEKERNEL-PING(7)</span><span>CCN Drive Tiny Manual</span><span>DRIVEKERNEL-PING(7)</span></div>
 
 ## NAME
 
@@ -40,7 +38,9 @@ In Wolfram: `URLRead[HTTPRequest["https://www.wolframcloud.com/obj/ccn/DriveKern
 
 ## SEE ALSO
 
-drivekernel-put(7), driveHandle(3W), driveKernel(3W)
+[drivekernel-put(7)](drivekernel-put.md), [driveHandle(3W)](driveHandle.md), [driveKernel(3W)](driveKernel.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>DRIVEKERNEL-PING(7)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026

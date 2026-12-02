@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# driveShareAll(3W)
-
-`driveShareAll(3W)` · CCN Drive Tiny manual · Wolfram Language functions · `driveShareAll(3W)`
+<div class="manhead"><span>DRIVESHAREALL(3W)</span><span>CCN Drive Tiny Manual</span><span>DRIVESHAREALL(3W)</span></div>
 
 ## NAME
 
@@ -16,7 +14,7 @@ driveShareAll[]
 
 ## DESCRIPTION
 
-Finds `Drive/inbox`, each customer folder in it and each upload folder in those, and gives them all "Read" for `ccn2-insiders`. Run by ffDriveKernelSave(3W) at every release, so folders made by an earlier version become readable too.
+Finds `Drive/inbox`, each customer folder in it and each upload folder in those, and gives them all "Read" for `ccn2-insiders`. Run by [ffDriveKernelSave(3W)](ffDriveKernelSave.md) at every release, so folders made by an earlier version become readable too.
 
 ## RETURN VALUE
 
@@ -28,7 +26,9 @@ The number of customer folders plus upload folders found (for example 3: `ccn-te
 
 ## SEE ALSO
 
-driveShareFolders(3W), ffDriveKernelSave(3W)
+[driveShareFolders(3W)](driveShareFolders.md), [ffDriveKernelSave(3W)](ffDriveKernelSave.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>DRIVESHAREALL(3W)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026

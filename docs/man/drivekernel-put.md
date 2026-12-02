@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# DriveKernel mode=put(7)
-
-`DriveKernel(7)` · CCN Drive Tiny manual · Web interface (DriveKernel) · `DriveKernel(7)`
+<div class="manhead"><span>DRIVEKERNEL-PUT(7)</span><span>CCN Drive Tiny Manual</span><span>DRIVEKERNEL-PUT(7)</span></div>
 
 ## NAME
 
@@ -28,7 +26,7 @@ Each request is stored in its own new folder, so two uploads never overwrite eac
 - **`mode`**: `put`.
 - **`id`**: the customer's ID: 1 to 40 characters, `a`–`z`, `0`–`9` and `-`, starting with a letter or digit.
 - **`key`**: the customer's key, 64 hexadecimal characters; sent only in the request body, over HTTPS.
-- **`name`**: the file's name, with sub-folders separated by `/`; made safe by driveSafeName(3W).
+- **`name`**: the file's name, with sub-folders separated by `/`; made safe by [driveSafeName(3W)](driveSafeName.md).
 - **`sha256`**: the file's SHA-256 in hexadecimal (either case).
 - **`data`**: the file's bytes in standard base64; empty for an empty file.
 
@@ -65,7 +63,9 @@ The uploaders send at most one file per request. A request of about 13.5 MB (10 
 
 ## SEE ALSO
 
-drivekernel-ping(7), drivePut(3W), ccn-drive-uploader.sh(1), ccn-drive-uploader.ps1(1)
+[drivekernel-ping(7)](drivekernel-ping.md), [drivePut(3W)](drivePut.md), [ccn-drive-uploader.sh(1)](ccn-drive-uploader.sh.md), [ccn-drive-uploader.ps1(1)](ccn-drive-uploader.ps1.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>DRIVEKERNEL-PUT(7)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026

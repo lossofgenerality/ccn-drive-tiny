@@ -18,21 +18,19 @@ pdf system-requirements-and-limitations.md system-requirements-and-limitations.p
 pdf wolfram-and-notebooks.md wolfram-and-notebooks.pdf "CCN Drive Tiny: the Wolfram side and the notebooks" .
 pdf customer-installation-guide.md customer-installation-guide.pdf "CCN Drive: installation and use" .
 
-# manual: one PDF per page, and all pages in one PDF, each on its own page
+# manual: one PDF per page (links between pages), and all pages in one PDF (links inside it)
+MCSS="$DOCS/tools/man.css"
+mpdf() {   # $1 markdown, $2 pdf, $3 title, $4 resource dir
+  pandoc -f markdown+hard_line_breaks-yaml_metadata_block-multiline_tables-simple_tables "$1" -s --embed-resources \
+    --resource-path="$4" --css "$MCSS" --metadata title="$3" -V title= -o /tmp/ccn-man.html
+  "$CHROME" --headless --no-sandbox --disable-gpu --no-pdf-header-footer --print-to-pdf="$2" /tmp/ccn-man.html 2>/dev/null
+}
 mkdir -p man/pdf
-cd man
-for f in *.md; do
-  [ "$f" = index.md ] && continue
-  pdf "$f" "pdf/${f%.md}.pdf" "${f%.md}" .
-done
-{
-  cat index.md
-  for f in $(grep -o '([^)]*\.md)' index.md | tr -d '()'); do
-    printf '\n\n<div style="page-break-before: always"></div>\n\n'
-    cat "$f"
-  done
-} > /tmp/ccn-man-all.md
-cp /tmp/ccn-man-all.md ./.all.md
-pdf .all.md ../ccn-drive-tiny-manual.pdf "CCN Drive Tiny manual" .
-rm -f ./.all.md
+cd man/pdf-src
+for f in *.md; do mpdf "$f" "../pdf/${f%.md}.pdf" "${f%.md}" .; done
+cd ..
+python3 "$DOCS/tools/relink_pdfs.py" pdf
+cp all.md.src .all.md
+mpdf .all.md ../ccn-drive-tiny-manual.pdf "CCN Drive Tiny manual" .
+rm -f .all.md
 echo built

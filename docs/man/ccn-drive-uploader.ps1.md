@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# ccn-drive-uploader.ps1(1)
-
-`ccn-drive-uploader.ps1(1)` · CCN Drive Tiny manual · Commands and scripts · `ccn-drive-uploader.ps1(1)`
+<div class="manhead"><span>CCN-DRIVE-UPLOADER.PS1(1)</span><span>CCN Drive Tiny Manual</span><span>CCN-DRIVE-UPLOADER.PS1(1)</span></div>
 
 ## NAME
 
@@ -16,7 +14,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ccn-driv
 
 ## DESCRIPTION
 
-Windows PowerShell 5.1. One instance at a time (mutex `Local\CCNDriveTiny`). Every `pollSeconds` (5): Initialize-Drive(3S), then Invoke-Pass(3S). TLS 1.2.
+Windows PowerShell 5.1. One instance at a time (mutex `Local\CCNDriveTiny`). Every `pollSeconds` (5): [Initialize-Drive(3S)](Initialize-Drive.md), then [Invoke-Pass(3S)](Invoke-Pass.md). TLS 1.2.
 
 ## ARGUMENTS
 
@@ -37,7 +35,9 @@ Not yet run on a Windows PC.
 
 ## SEE ALSO
 
-Invoke-Pass(3S), install.ps1(1)
+[Invoke-Pass(3S)](Invoke-Pass.md), [install.ps1(1)](install.ps1.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>CCN-DRIVE-UPLOADER.PS1(1)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026

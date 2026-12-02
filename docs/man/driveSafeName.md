@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# driveSafeName(3W)
-
-`driveSafeName(3W)` · CCN Drive Tiny manual · Wolfram Language functions · `driveSafeName(3W)`
+<div class="manhead"><span>DRIVESAFENAME(3W)</span><span>CCN Drive Tiny Manual</span><span>DRIVESAFENAME(3W)</span></div>
 
 ## NAME
 
@@ -40,7 +38,9 @@ driveSafeName["photo one.jpg"]   (* "photo one.jpg" *)
 
 ## SEE ALSO
 
-drivePut(3W)
+[drivePut(3W)](drivePut.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>DRIVESAFENAME(3W)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026

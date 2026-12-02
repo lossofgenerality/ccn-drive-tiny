@@ -1,8 +1,6 @@
 <img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
 
-# install.sh, Install CCN Drive.command(1)
-
-`install.sh(1)` · CCN Drive Tiny manual · Commands and scripts · `install.sh(1)`
+<div class="manhead"><span>INSTALL.SH(1)</span><span>CCN Drive Tiny Manual</span><span>INSTALL.SH(1)</span></div>
 
 ## NAME
 
@@ -46,7 +44,9 @@ Running it again installs a new uploader and restarts it, keeping the ID and key
 
 ## SEE ALSO
 
-ccn-drive-uploader.sh(1), install.ps1(1)
+[ccn-drive-uploader.sh(1)](ccn-drive-uploader.sh.md), [install.ps1(1)](install.ps1.md)
+
+<div class="manfoot"><span>CCN Drive Tiny 1.0a2</span><span>2 December 2026</span><span>INSTALL.SH(1)</span></div>
 
 ---
 © Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026
