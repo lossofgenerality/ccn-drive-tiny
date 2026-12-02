@@ -49,7 +49,7 @@ class Handler(BaseHTTPRequestHandler):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "wb") as fh:
             fh.write(data)
-        self.reply({"ok": True, "stored": f"Drive/inbox/{cid}/{name}", "bytes": len(data)})
+        self.reply({"ok": True, "stored": f"Drive/inbox/{cid}/{name}", "address": f"https://www.wolframcloud.com/obj/ccn/Drive/inbox/{cid}/{name}", "bytes": len(data)})
 
 
 HTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

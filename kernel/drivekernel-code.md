@@ -12,7 +12,7 @@
 
 ```wolfram
 (*1*)
-(* id: db62316a-6839-4f0a-9cfa-a40db989e370 · ff_drivekernel · cell 1 of 1 · updated 2026-12-02 20:25 UTC *)
+(* id: db62316a-6839-4f0a-9cfa-a40db989e370 · ff_drivekernel · cell 1 of 1 · updated 2026-12-02 21:30 UTC *)
 (* DriveKernel: the CCN Cloud kernel of CCN Drive Tiny, in account ccn (outside).
    © Computational Classnotes · CC BY-NC-SA 4.0
    By Dara O Shayda and Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory
@@ -20,9 +20,12 @@
    mode "put": id, key, name, sha256, data (base64 of the file). Checks the customer's key against the
      SHA-256 kept in the private object Drive/customers, the size (at most driveMaxBytes) and the file's
      SHA-256, then stores the file byte for byte at Drive/inbox/<id>/<UTC time>-<4 hex>/<name>,
-     private, readable only by the group ccn2-insiders (so ccn2 reads it; nobody else).
+     private, readable only by the group ccn2-insiders (so ccn2 reads it; nobody else); its folders get the
+     same "Read", so ccn2 can list them. It answers "ok" only once the stored file exists, with its address.
+   1.0a2 (2 December 2026): folders readable by ccn2-insiders; the check before "ok"; the address returned;
+     the release also opens the folders stored before (driveShareAll).
    No mode lists, reads, replaces or deletes a file. Keys are never stored, only their SHA-256. *)
-driveVersion = "1.0a1";
+driveVersion = "1.0a2";
 driveRoot = "Drive";
 driveMaxBytes = 10485760;
 driveAccountQ[] := StringStartsQ[First[CloudObject["DriveKernel"]], "https://www.wolframcloud.com/obj/ccn/"];
@@ -33,7 +36,9 @@ driveSafeName[name_String] := Module[{parts}, parts = Select[StringSplit[name, "
 driveSafeName[_] := "file";
 driveStamp[] := DateString[TimeZoneConvert[Now, 0], {"Year", "Month", "Day", "-", "Hour", "Minute", "Second"}] <> "-" <> IntegerString[RandomInteger[65535], 16, 4];
 driveFail[msg_String] := <|"ok" -> False, "error" -> msg|>;
-drivePut[a_Association] := Module[{bytes, data, sha, path, obj},
+driveShareFolders[dirs_List] := Scan[Quiet[SetPermissions[CloudObject[#], PermissionsGroup["ccn2-insiders"] -> "Read"]] &, dirs];
+driveShareAll[] := Module[{inbox = driveRoot <> "/inbox", ids, stamps}, ids = Quiet[CloudObjects[inbox, "Directory"]]; ids = If[ListQ[ids], ids, {}]; stamps = Join @@ (Replace[Quiet[CloudObjects[#, "Directory"]], Except[_List] -> {}] & /@ ids); If[DirectoryQ[CloudObject[inbox]], driveShareFolders[Join[{inbox}, First /@ ids, First /@ stamps]]]; Length[ids] + Length[stamps]];
+drivePut[a_Association] := Module[{bytes, data, sha, dir, path, obj},
   If[!driveKeyQ[a["id"], a["key"]], Return[driveFail["refused"]]];
   bytes = If[a["data"] === "", ByteArray[{}], Quiet[BaseDecode[a["data"]]]];
   If[!ByteArrayQ[bytes] && bytes =!= ByteArray[{}], Return[driveFail["data is not base64"]]];
@@ -41,21 +46,23 @@ drivePut[a_Association] := Module[{bytes, data, sha, path, obj},
   If[Length[data] > driveMaxBytes, Return[driveFail["too large"]]];
   sha = Hash[bytes, "SHA256", "HexString"];
   If[ToLowerCase[a["sha256"]] =!= sha, Return[driveFail["sha256 does not match"]]];
-  path = driveRoot <> "/inbox/" <> a["id"] <> "/" <> driveStamp[] <> "/" <> driveSafeName[a["name"]];
+  dir = driveRoot <> "/inbox/" <> a["id"] <> "/" <> driveStamp[];
+  path = dir <> "/" <> driveSafeName[a["name"]];
   obj = If[data === {}, CloudExport["", "String", CloudObject[path], Permissions -> {PermissionsGroup["ccn2-insiders"] -> "Read"}], CloudExport[data, "Byte", CloudObject[path], Permissions -> {PermissionsGroup["ccn2-insiders"] -> "Read"}]];
-  If[Head[obj] =!= CloudObject, Return[driveFail["not stored"]]];
-  <|"ok" -> True, "stored" -> path, "bytes" -> Length[data], "sha256" -> sha|>];
+  If[Head[obj] =!= CloudObject || !TrueQ[Quiet[FileExistsQ[obj]]], Return[driveFail["not stored"]]];
+  driveShareFolders[{driveRoot <> "/inbox", driveRoot <> "/inbox/" <> a["id"], dir}];
+  <|"ok" -> True, "stored" -> path, "address" -> First[obj], "bytes" -> Length[data], "sha256" -> sha|>];
 driveHandle[a_Association] := Switch[a["mode"], "ping", <|"ok" -> True, "service" -> "DriveKernel", "version" -> driveVersion|>, "put", drivePut[a], _, driveFail["unknown mode"]];
 driveKernel = APIFunction[{"mode" -> "String", "id" -> "String" -> "", "key" -> "String" -> "", "name" -> "String" -> "", "sha256" -> "String" -> "", "data" -> "String" -> ""}, driveHandle[#] &, "JSON"];
-ffDriveKernelSave[] := Module[{base = "AI/freeform/ff/drivekernel/", names = {"driveAccountQ", "driveCustomers", "driveIdQ", "driveKeyQ", "driveSafeName", "driveStamp", "driveFail", "drivePut", "driveHandle"}},
+ffDriveKernelSave[] := Module[{base = "AI/freeform/ff/drivekernel/", names = {"driveAccountQ", "driveCustomers", "driveIdQ", "driveKeyQ", "driveSafeName", "driveStamp", "driveFail", "driveShareFolders", "driveShareAll", "drivePut", "driveHandle"}},
   If[!driveAccountQ[], Return["Refused: sign in to ccn first (the address must begin https://www.wolframcloud.com/obj/ccn/)."]];
   Scan[CloudSave[Evaluate[Symbol[#]], CloudObject[base <> #]] &, names];
-  CloudSave[{driveVersion, driveRoot, driveMaxBytes, driveAccountQ, driveCustomers, driveIdQ, driveKeyQ, driveSafeName, driveStamp, driveFail, drivePut, driveHandle}, CloudObject[base <> "DriveKernelBundle"]];
-  {First[CloudObject[base <> "DriveKernelBundle"]], First[CloudDeploy[driveKernel, CloudObject["DriveKernel"], Permissions -> "Public"]]}];
+  CloudSave[{driveVersion, driveRoot, driveMaxBytes, driveAccountQ, driveCustomers, driveIdQ, driveKeyQ, driveSafeName, driveStamp, driveFail, driveShareFolders, driveShareAll, drivePut, driveHandle}, CloudObject[base <> "DriveKernelBundle"]];
+  {First[CloudObject[base <> "DriveKernelBundle"]], First[CloudDeploy[driveKernel, CloudObject["DriveKernel"], Permissions -> "Public"]], driveShareAll[]}];
 ffDriveKernelSave[]
 ```
 
-1.4. **Expected result:** two addresses, both beginning `https://www.wolframcloud.com/obj/ccn/`, the second ending `DriveKernel`. Anything else: stop, and send it to Hikari.
+1.4. **Expected result:** two addresses, both beginning `https://www.wolframcloud.com/obj/ccn/`, the second ending `DriveKernel`, then a number: how many inbox folders were opened to `ccn2-insiders` (2 after the first test). Anything else: stop, and send it to Hikari.
 
 ## 2. Customers: one ID and one key each (an unsaved notebook)
 
@@ -93,7 +100,7 @@ CloudObjects[CloudObject["https://www.wolframcloud.com/obj/ccn/Drive/inbox/sfx-r
 CopyFile[CloudObject["https://www.wolframcloud.com/obj/ccn/Drive/inbox/sfx-ray/<time>/<name>"], "<a local file>"]
 ```
 
-3.2. *To be confirmed at the first test:* that listing a `ccn` folder works from `ccn2` with "Read" on its files only; if it does not, the kernel will also keep a list readable by `ccn2-insiders`.
+3.2. **Found at the first test (2 December 2026, 21:06):** "Read" on the files alone does not let `ccn2` list the folders; 1.0a2 gives the folders "Read" too. List from `ccn2` with `CloudObjects[CloudObject["https://www.wolframcloud.com/obj/ccn/Drive/inbox/ccn-test"], "Directory"]`.
 
 ## 4. To check at the first release (questions for the live test)
 

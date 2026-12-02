@@ -2,7 +2,7 @@
 
 # CCN Drive Tiny
 
-*Version 1.0a1, 2 December 2026, 19:50 (Dublin). By Dara O Shayda and Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory. **Built and tested on Linux against a stand-in kernel; not yet tried on a Mac or a Windows PC, and the kernel is not yet released.***
+*Version 1.0a2, 2 December 2026, 21:35 (Dublin); 1.0a1 tested end to end on the owner's Mac at 21:16 (`probe-from-hikari.txt` stored in `ccn`). By Dara O Shayda and Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory. **Mac: working (2 December 2026). Windows: not yet tried. Kernel 1.0a2: to be released by the owner.***
 
 ## 1. What it is
 
@@ -39,7 +39,7 @@
 4.1. **DriveKernel**, the public API at `https://www.wolframcloud.com/obj/ccn/DriveKernel`, in account `ccn` (decided by `common/cloud-accounts.md`: people outside reach only `ccn`). Release notebook `kernel/ff_drivekernel.nb`, the first customer `kernel/notebook_ccn.nb` (copies in the owner's `noor/ccn-drive-tiny/`); code and steps: `kernel/drivekernel-code.md`.
 4.2. **Released by the owner only,** signed in to `ccn`, from a fresh notebook; the release refuses on any other account. Claude never writes, deploys or deletes in the Cloud.
 4.3. **One ID and one key per customer,** made by the owner (`driveAddCustomer`); the key is shown once and only its SHA-256 is kept. A customer can be stopped at once (`driveSetActive[id, False]`).
-4.4. **Where files land:** `ccn/Drive/inbox/<id>/<UTC time>/<name>`, private, readable only by the group `ccn2-insiders`, so CCN reads them from `ccn2` and nobody else can.
+4.4. **Where files land:** `ccn/Drive/inbox/<id>/<UTC time>-<4 hex>/<name>`, private; the files and their folders readable only by the group `ccn2-insiders` (from 1.0a2), so CCN lists and reads them from `ccn2` and nobody else can. The uploader's log gives each file's address.
 4.5. **The kernel has no way to list, read, replace or delete** files; a stolen key can only add files to that customer's inbox, and is stopped by `driveSetActive`.
 
 ## 5. Tests

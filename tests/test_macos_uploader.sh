@@ -37,6 +37,7 @@ check "sub-folder kept"        'cmp -s "$T/store/test-customer/sub/note.txt" "$T
 check "big file moved aside"   '[ -f "$T/vol/Too large/big.bin" ] && [ ! -e "$T/store/test-customer/big.bin" ]'
 check "hidden file left"       '[ -f "$T/vol/.DS_Store" ] && [ ! -e "$T/store/test-customer/.DS_Store" ]'
 check "Office lock file left"  '[ -f "$T/vol/~\$draft.docx" ]'
+check "address logged"        'grep -q "uploaded: photo one.jpg -> https://www.wolframcloud.com/obj/ccn/Drive/inbox/test-customer/photo one.jpg" "$T/log"'
 check "fresh file waits"       '[ -f "$T/vol/fresh.txt" ] && [ ! -e "$T/store/test-customer/fresh.txt" ]'
 
 sleep 3; run

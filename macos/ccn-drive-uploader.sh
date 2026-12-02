@@ -86,8 +86,9 @@ one_pass() {
     fi
     reply=$(upload "$f" "$rel" 2>&1)
     if printf '%s' "$reply" | grep -Eq '"ok"[[:space:]]*:[[:space:]]*true'; then
+      addr=$(printf '%s' "$reply" | sed -n 's/.*"address"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)
       dest=$(destination "$VOLUME/Uploaded" "$rel")
-      mv "$f" "$dest" && log "uploaded: $rel"
+      mv "$f" "$dest" && log "uploaded: $rel${addr:+ -> $addr}"
     else
       log "not uploaded yet (will retry): $rel :: $(printf '%s' "$reply" | head -c 300)"
     fi

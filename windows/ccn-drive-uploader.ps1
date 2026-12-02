@@ -81,7 +81,7 @@ function Invoke-Pass {
       $r = Invoke-RestMethod -Uri $Cfg.url -Method Post -Body $body -TimeoutSec 180
       if ($r.ok -eq $true) {
         Move-Item -LiteralPath $f.FullName -Destination (Get-Destination 'Uploaded' $rel)
-        Write-Log "uploaded: $rel"
+        Write-Log ("uploaded: $rel" + $(if ($r.address) { " -> $($r.address)" } else { "" }))
       } else {
         Write-Log "not uploaded yet (will retry): $rel :: $($r | ConvertTo-Json -Compress)"
       }
