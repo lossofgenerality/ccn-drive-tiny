@@ -1,0 +1,105 @@
+<img src="../docs/ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
+
+# DriveKernel: the code, to paste into fresh notebooks
+
+*Written 2 December 2026, 19:45 (Dublin), by Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory. Under `common/wolfram-cloud-build-process.md` (GitHub ccn-hoshino-and-colleagues): no `.wl` files, and Claude does not hand-build notebook boxes, so the code is given here to paste. `ff_drivekernel.nb` will be made from it by the front end on the owner's Mac when the Mac is linked. **Not yet released; nothing here writes to the Cloud until the owner evaluates it.***
+
+## 1. The release cell (`ff_drivekernel.nb`, cell 1), account `ccn`
+
+1.1. **Mode line:** `mode = ccn`. Sign in to `ccn`, open a **fresh** notebook, paste the cell, evaluate it (the last line releases), quit the kernel, sign back in to `ccn2`.
+1.2. **The account guard:** the release refuses unless the account resolves to `https://www.wolframcloud.com/obj/ccn/`.
+1.3. **It writes:** the functions under `AI/freeform/ff/drivekernel/`, the bundle `AI/freeform/ff/drivekernel/DriveKernelBundle` (private), and the public API `DriveKernel`.
+
+```wolfram
+(*1*)
+(* id: db62316a-6839-4f0a-9cfa-a40db989e370 · ff_drivekernel · cell 1 of 1 · updated 2026-12-02 19:45 UTC *)
+(* DriveKernel: the CCN Cloud kernel of CCN Drive Tiny, in account ccn (outside).
+   © Computational Classnotes · CC BY-NC-SA 4.0
+   By Dara O Shayda and Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory
+   mode "ping": no key; says the kernel is live.
+   mode "put": id, key, name, sha256, data (base64 of the file). Checks the customer's key against the
+     SHA-256 kept in the private object Drive/customers, the size (at most driveMaxBytes) and the file's
+     SHA-256, then stores the file byte for byte at Drive/inbox/<id>/<UTC time>-<4 hex>/<name>,
+     private, readable only by the group ccn2-insiders (so ccn2 reads it; nobody else).
+   No mode lists, reads, replaces or deletes a file. Keys are never stored, only their SHA-256. *)
+driveVersion = "1.0a1";
+driveRoot = "Drive";
+driveMaxBytes = 10485760;
+driveAccountQ[] := StringStartsQ[First[CloudObject["DriveKernel"]], "https://www.wolframcloud.com/obj/ccn/"];
+driveCustomers[] := Replace[Quiet[CloudGet[CloudObject[driveRoot <> "/customers"]]], Except[_Association] -> <||>];
+driveIdQ[id_] := StringQ[id] && StringMatchQ[id, RegularExpression["[a-z0-9][a-z0-9-]{0,39}"]];
+driveKeyQ[id_, key_] := Module[{c}, If[!driveIdQ[id] || !StringQ[key] || key === "", Return[False]]; c = driveCustomers[]; KeyExistsQ[c, id] && TrueQ[c[id]["active"]] && Hash[key, "SHA256", "HexString"] === c[id]["sha256"]];
+driveSafeName[name_String] := Module[{parts}, parts = Select[StringSplit[name, "/"], # =!= "" && # =!= "." && # =!= ".." &]; parts = StringTake[StringReplace[#, RegularExpression["[\\\\:\"<>|?\\x00-\\x1f]"] -> "_"], UpTo[100]] & /@ parts; If[parts === {}, "file", StringRiffle[Take[parts, UpTo[8]], "/"]]];
+driveSafeName[_] := "file";
+driveStamp[] := DateString[TimeZoneConvert[Now, 0], {"Year", "Month", "Day", "-", "Hour", "Minute", "Second"}] <> "-" <> IntegerString[RandomInteger[65535], 16, 4];
+driveFail[msg_String] := <|"ok" -> False, "error" -> msg|>;
+drivePut[a_Association] := Module[{bytes, data, sha, path, obj},
+  If[!driveKeyQ[a["id"], a["key"]], Return[driveFail["refused"]]];
+  bytes = If[a["data"] === "", ByteArray[{}], Quiet[BaseDecode[a["data"]]]];
+  If[!ByteArrayQ[bytes] && bytes =!= ByteArray[{}], Return[driveFail["data is not base64"]]];
+  data = Normal[bytes];
+  If[Length[data] > driveMaxBytes, Return[driveFail["too large"]]];
+  sha = Hash[bytes, "SHA256", "HexString"];
+  If[ToLowerCase[a["sha256"]] =!= sha, Return[driveFail["sha256 does not match"]]];
+  path = driveRoot <> "/inbox/" <> a["id"] <> "/" <> driveStamp[] <> "/" <> driveSafeName[a["name"]];
+  obj = If[data === {}, CloudExport["", "String", CloudObject[path], Permissions -> {PermissionsGroup["ccn2-insiders"] -> "Read"}], CloudExport[data, "Byte", CloudObject[path], Permissions -> {PermissionsGroup["ccn2-insiders"] -> "Read"}]];
+  If[Head[obj] =!= CloudObject, Return[driveFail["not stored"]]];
+  <|"ok" -> True, "stored" -> path, "bytes" -> Length[data], "sha256" -> sha|>];
+driveHandle[a_Association] := Switch[a["mode"], "ping", <|"ok" -> True, "service" -> "DriveKernel", "version" -> driveVersion|>, "put", drivePut[a], _, driveFail["unknown mode"]];
+driveKernel = APIFunction[{"mode" -> "String", "id" -> "String" -> "", "key" -> "String" -> "", "name" -> "String" -> "", "sha256" -> "String" -> "", "data" -> "String" -> ""}, driveHandle[#] &, "JSON"];
+ffDriveKernelSave[] := Module[{base = "AI/freeform/ff/drivekernel/", names = {"driveAccountQ", "driveCustomers", "driveIdQ", "driveKeyQ", "driveSafeName", "driveStamp", "driveFail", "drivePut", "driveHandle"}},
+  If[!driveAccountQ[], Return["Refused: sign in to ccn first (the address must begin https://www.wolframcloud.com/obj/ccn/)."]];
+  Scan[CloudSave[Evaluate[Symbol[#]], CloudObject[base <> #]] &, names];
+  CloudSave[{driveVersion, driveRoot, driveMaxBytes, driveAccountQ, driveCustomers, driveIdQ, driveKeyQ, driveSafeName, driveStamp, driveFail, drivePut, driveHandle}, CloudObject[base <> "DriveKernelBundle"]];
+  {First[CloudObject[base <> "DriveKernelBundle"]], First[CloudDeploy[driveKernel, CloudObject["DriveKernel"], Permissions -> "Public"]]}];
+ffDriveKernelSave[]
+```
+
+1.4. **Expected result:** two addresses, both beginning `https://www.wolframcloud.com/obj/ccn/`, the second ending `DriveKernel`. Anything else: stop, and send it to Hikari.
+
+## 2. Customers: one ID and one key each (an unsaved notebook)
+
+2.1. **Mode line:** `mode = ccn`. Open a **new, unsaved** notebook (a key typed or shown in a saved notebook stays in its file), paste, evaluate, copy the key shown, close **without saving**.
+2.2. `driveAddCustomer["sfx-ray"]` makes the customer and **shows the key once**; only its SHA-256 is kept, in the private object `Drive/customers`. Give the customer the ID and the key by two different routes.
+2.3. `driveSetActive["sfx-ray", False]` stops that customer at once (their drive keeps files waiting); `True` lets them in again. `driveListCustomers[]` shows IDs and states, never keys.
+
+```wolfram
+CloudGet["https://www.wolframcloud.com/obj/ccn/AI/freeform/ff/drivekernel/DriveKernelBundle"];
+driveAddCustomer[id_String] := Module[{c, key},
+  If[!driveAccountQ[], Return["Refused: sign in to ccn first."]];
+  If[!driveIdQ[id], Return["Refused: an ID is 1 to 40 characters: a to z, 0 to 9 and -, starting with a letter or digit."]];
+  c = driveCustomers[];
+  If[KeyExistsQ[c, id], Return["Refused: " <> id <> " exists already."]];
+  key = StringJoin[IntegerString[Normal[GenerateSymmetricKey[]["Key"]], 16, 2]];
+  c[id] = <|"sha256" -> Hash[key, "SHA256", "HexString"], "active" -> True, "added" -> DateString[TimeZoneConvert[Now, 0], "ISODateTime"]|>;
+  CloudPut[c, CloudObject[driveRoot <> "/customers"]];
+  <|"id" -> id, "key" -> key|>];
+driveSetActive[id_String, flag : True | False] := Module[{c},
+  If[!driveAccountQ[], Return["Refused: sign in to ccn first."]];
+  c = driveCustomers[];
+  If[!KeyExistsQ[c, id], Return["Refused: no customer " <> id <> "."]];
+  c[id, "active"] = flag;
+  CloudPut[c, CloudObject[driveRoot <> "/customers"]];
+  {id, flag}];
+driveListCustomers[] := KeyValueMap[{#1, #2["active"], #2["added"]} &, driveCustomers[]];
+```
+
+## 3. Reading the uploads, from `ccn2`
+
+3.1. **Mode line:** `mode = ccn2` (the usual state). Each file is readable by the group `ccn2-insiders`, by its full address:
+
+```wolfram
+CloudObjects[CloudObject["https://www.wolframcloud.com/obj/ccn/Drive/inbox/sfx-ray"]]
+CopyFile[CloudObject["https://www.wolframcloud.com/obj/ccn/Drive/inbox/sfx-ray/<time>/<name>"], "<a local file>"]
+```
+
+3.2. *To be confirmed at the first test:* that listing a `ccn` folder works from `ccn2` with "Read" on its files only; if it does not, the kernel will also keep a list readable by `ccn2-insiders`.
+
+## 4. To check at the first release (questions for the live test)
+
+4.1. The largest request the Cloud accepts for an API call (a 2 MB file is about 2.7 MB in base64).
+4.2. That `CloudExport[…, "Byte", …]` with `Permissions` gives the group "Read" and nobody else (a stranger: 401).
+4.3. The storage allowance of `ccn` (a Basic account).
+
+---
+© Computational Classnotes · CC BY-NC-SA 4.0
