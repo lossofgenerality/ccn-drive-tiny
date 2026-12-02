@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 623" font-family="Helvetica, Arial, sans-serif" font-size="12.5">
+  <!-- CCN Drive Tiny: one upload, step by step. © Computational Classnotes · CC BY-NC-SA 4.0 -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+  </defs>
+  <rect width="1010" height="623" fill="#fff"/>
+  <image x="20" y="10" width="140" height="49" href="data:image/png;base64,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"/>
+  <g transform="translate(0,63)">
+  <rect width="900" height="560" fill="#fff"/>
+  <text x="20" y="28" font-size="17" font-weight="bold" fill="#17202B">One upload, step by step</text>
+  <!-- lifelines -->
+  <g font-weight="bold" text-anchor="middle">
+    <rect x="40" y="45" width="140" height="30" rx="5" fill="#F3F6FA" stroke="#5B7290"/><text x="110" y="65">Application</text>
+    <rect x="230" y="45" width="140" height="30" rx="5" fill="#F3F6FA" stroke="#5B7290"/><text x="300" y="65">CCN Drive</text>
+    <rect x="420" y="45" width="140" height="30" rx="5" fill="#F3F6FA" stroke="#5B7290"/><text x="490" y="65">Uploader</text>
+    <rect x="610" y="45" width="140" height="30" rx="5" fill="#FFF7EC" stroke="#C07A1E"/><text x="680" y="65">DriveKernel (ccn)</text>
+  </g>
+  <g stroke="#bbb" stroke-dasharray="4,4">
+    <line x1="110" y1="75" x2="110" y2="530"/><line x1="300" y1="75" x2="300" y2="530"/>
+    <line x1="490" y1="75" x2="490" y2="530"/><line x1="680" y1="75" x2="680" y2="530"/>
+  </g>
+  <g stroke="#333" fill="none" marker-end="url(#a)">
+    <line x1="110" y1="105" x2="296" y2="105"/>
+    <line x1="490" y1="150" x2="304" y2="150"/>
+    <line x1="490" y1="215" x2="676" y2="215"/>
+    <line x1="680" y1="350" x2="494" y2="350" stroke-dasharray="5,3"/>
+    <line x1="490" y1="400" x2="304" y2="400"/>
+  </g>
+  <text x="120" y="98">1. save file</text>
+  <text x="314" y="143">2. every 5 s: list files (not Uploaded, Too large, hidden)</text>
+  <text x="500" y="175">3. unchanged ≥ 5 s? ≤ 10 MB? (Windows: not open)</text>
+  <text x="500" y="192">   too large → move to "Too large", stop</text>
+  <text x="500" y="208">4. POST mode=put, id, key, name, sha256, base64 data</text>
+  <g fill="#444">
+    <text x="690" y="240">5. key's SHA-256 = Drive/customers[id]?</text>
+    <text x="690" y="258">   and customer active?  else "refused"</text>
+    <text x="690" y="276">6. base64 → bytes; ≤ 10 MB; SHA-256 equal</text>
+    <text x="690" y="294">7. CloudExport bytes to Drive/inbox/…</text>
+    <text x="690" y="312">8. file exists? else "not stored"</text>
+    <text x="690" y="330">9. Read for ccn2-insiders on folders</text>
+  </g>
+  <text x="500" y="343">10. {"ok":true, "address": …}</text>
+  <text x="314" y="393">11. ok → move to Uploaded (never overwrite); log the address</text>
+  <text x="314" y="430" fill="#9A3B2B">not ok or no answer → file stays; log; tried again in 5 s</text>
+  <rect x="40" y="460" width="820" height="56" rx="6" fill="#F7F7F7" stroke="#ccc"/>
+  <text x="54" y="482" fill="#333">Nothing is ever deleted: a file is moved only after the kernel has stored and checked it.</text>
+  <text x="54" y="502" fill="#333">The key travels only inside the HTTPS body; on the Mac it is read from its own file, never placed on a command line.</text>
+  <text x="20" y="548" font-size="11" fill="#666">© Computational Classnotes · CC BY-NC-SA 4.0</text>
+</g>
+</svg>

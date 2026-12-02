@@ -61,9 +61,9 @@
 4.4. **Expected:** a list of two addresses and a number:
 ```
 {"https://www.wolframcloud.com/obj/ccn/AI/freeform/ff/drivekernel/DriveKernelBundle",
- "https://www.wolframcloud.com/obj/ccn/DriveKernel", 2}
+ "https://www.wolframcloud.com/obj/ccn/DriveKernel", 3}
 ```
-The number is how many earlier inbox folders were opened to `ccn2-insiders` (0 on a first-ever release). If it says "Refused: sign in to ccn first", the session is in another account.
+The number is how many inbox folders (customer folders plus upload folders) were opened to `ccn2-insiders`: 0 on a first-ever release; 3 for the release of 2 December (`ccn-test` and its 2 upload folders); more as uploads accumulate. If it says "Refused: sign in to ccn first", the session is in another account.
 4.5. Quit the kernel. Stay in `ccn` for Stage C, or sign back in to `ccn2`.
 
 ## 5. Stage B: check DriveKernel as a stranger (no account)

@@ -1,0 +1,34 @@
+<img src="../ccn-brand-stacked.png" alt="Computational Classnotes" width="180">
+
+# driveCustomers(3W)
+
+`driveCustomers(3W)` · CCN Drive Tiny manual · Wolfram Language functions · `driveCustomers(3W)`
+
+## NAME
+
+**driveCustomers** — the customer list, as stored
+
+## SYNOPSIS
+
+```
+driveCustomers[]
+```
+
+## DESCRIPTION
+
+Reads the private object `Drive/customers` in account `ccn`. Each customer is `id -> <|"sha256" -> <hex SHA-256 of the key>, "active" -> True|False, "added" -> <ISO date-time, UTC>|>`. Keys themselves are never stored.
+
+## RETURN VALUE
+
+An `Association`; `<||>` if the object is missing or unreadable.
+
+## SOURCE
+
+`ff_drivekernel.nb` cell 1 (in `noor/ccn-drive-tiny/`); code in `kernel/drivekernel-code.md`, section 1 (GitHub ccn-drive-tiny).
+
+## SEE ALSO
+
+driveKeyQ(3W), driveAddCustomer(3W), driveListCustomers(3W)
+
+---
+© Computational Classnotes · CC BY-NC-SA 4.0 · CCN Drive Tiny 1.0a2 · 2 December 2026
