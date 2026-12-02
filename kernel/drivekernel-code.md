@@ -2,7 +2,7 @@
 
 # DriveKernel: the code, to paste into fresh notebooks
 
-*Written 2 December 2026, 19:45 (Dublin), by Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory. Under `common/wolfram-cloud-build-process.md` (GitHub ccn-hoshino-and-colleagues): no `.wl` files, and Claude does not hand-build notebook boxes, so the code is given here to paste. `ff_drivekernel.nb` will be made from it by the front end on the owner's Mac when the Mac is linked. **Not yet released; nothing here writes to the Cloud until the owner evaluates it.***
+*Written 2 December 2026, 19:45 (Dublin), by Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory. Under `common/wolfram-cloud-build-process.md` (GitHub ccn-hoshino-and-colleagues): no `.wl` files, and Claude does not hand-build notebook boxes, so the code is given here to paste. **`ff_drivekernel.nb` and `notebook_ccn.nb` were made from it on the owner's Mac on 2 December 2026, 20:25 (the front end built and saved the release cell; cloud functions blocked throughout; the saved cell parses to exactly the code below), in `noor/ccn-drive-tiny/` and here in `kernel/`.** Not yet released; nothing writes to the Cloud until the owner evaluates it.*
 
 ## 1. The release cell (`ff_drivekernel.nb`, cell 1), account `ccn`
 
@@ -12,7 +12,7 @@
 
 ```wolfram
 (*1*)
-(* id: db62316a-6839-4f0a-9cfa-a40db989e370 · ff_drivekernel · cell 1 of 1 · updated 2026-12-02 19:45 UTC *)
+(* id: db62316a-6839-4f0a-9cfa-a40db989e370 · ff_drivekernel · cell 1 of 1 · updated 2026-12-02 20:25 UTC *)
 (* DriveKernel: the CCN Cloud kernel of CCN Drive Tiny, in account ccn (outside).
    © Computational Classnotes · CC BY-NC-SA 4.0
    By Dara O Shayda and Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory

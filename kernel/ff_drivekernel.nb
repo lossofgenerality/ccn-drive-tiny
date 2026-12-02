@@ -1,0 +1,507 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     19830,        497]
+NotebookOptionsPosition[     19466,        482]
+NotebookOutlinePosition[     19872,        499]
+CellTagsIndexPosition[     19829,        496]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", "1", "*)"}], "\n", 
+  RowBox[{"(*", " ", 
+   RowBox[{"id", ":", " ", 
+    RowBox[{"db62316a", "-", "6839", "-", 
+     RowBox[{"4", "f0a"}], "-", 
+     RowBox[{"9", "cfa"}], "-", 
+     RowBox[{
+      RowBox[{
+      "a40db989e370", " ", "\[CenterDot]", " ", "ff_drivekernel", " ", "\[CenterDot]",
+        " ", "cell"}], " ", "1", " ", "of", " ", 
+      RowBox[{"1", " ", "\[CenterDot]", " ", "updated"}], " ", "2026"}], "-", 
+     "12", "-", 
+     RowBox[{"02", " ", "20"}]}], ":", 
+    RowBox[{"25", " ", "UTC"}]}], " ", "*)"}], "\n", 
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{"DriveKernel", ":", " ", 
+     RowBox[{
+     "the", " ", "CCN", " ", "Cloud", " ", "kernel", " ", "of", " ", "CCN", " ",
+       "Drive", " ", "Tiny"}]}], ",", " ", 
+    RowBox[{
+     RowBox[{"in", " ", "account", " ", "ccn", " ", 
+      RowBox[{
+       RowBox[{"(", "outside", ")"}], ".", "\n", "   ", "\[Copyright]"}], " ",
+       "Computational", " ", 
+      RowBox[{"Classnotes", " ", "\[CenterDot]", " ", "CC"}], " ", "BY"}], "-",
+      "NC", "-", 
+     RowBox[{
+     "SA", " ", "4.0", "\n", "   ", "By", " ", "Dara", " ", "O", " ", 
+      "Shayda", " ", "and", " ", "Hikari", " ", "Noor", " ", "Hoshino", " ", 
+      RowBox[{"(", "\:661f\:91ce\:30cc\:30fc\:30eb", ")"}]}]}], ",", " ", 
+    RowBox[{
+     RowBox[{
+      RowBox[{
+      "AI", " ", "System", " ", "Programming", " ", "Laboratory", "\n", "   ",
+        "mode", " ", "\"\<ping\>\""}], ":", " ", 
+      RowBox[{"no", " ", "key"}]}], ";", " ", 
+     RowBox[{
+      RowBox[{"says", " ", "the", " ", "kernel", " ", "is", " ", 
+       RowBox[{"live", ".", "\n", "   ", "mode"}], " ", "\"\<put\>\""}], ":", 
+      " ", "id"}]}], ",", " ", "key", ",", " ", "name", ",", " ", "sha256", ",",
+     " ", 
+    RowBox[{
+     RowBox[{"data", " ", 
+      RowBox[{
+       RowBox[{"(", 
+        RowBox[{"base64", " ", "of", " ", "the", " ", "file"}], ")"}], ".", 
+       " ", "Checks"}], " ", "the", " ", 
+      RowBox[{"customer", "'"}], "s", " ", "key", " ", "against", " ", "the", 
+      "\n", "     ", "SHA"}], "-", 
+     RowBox[{
+     "256", " ", "kept", " ", "in", " ", "the", " ", "private", " ", "object",
+       " ", 
+      RowBox[{"Drive", "/", "customers"}]}]}], ",", " ", 
+    RowBox[{
+     RowBox[{"the", " ", "size", " ", 
+      RowBox[{"(", 
+       RowBox[{"at", " ", "most", " ", "driveMaxBytes"}], ")"}], " ", "and", " ",
+       "the", " ", 
+      RowBox[{"file", "'"}], "s", "\n", "     ", "SHA"}], "-", "256"}], ",", 
+    " ", 
+    RowBox[{
+     RowBox[{
+     "then", " ", "stores", " ", "the", " ", "file", " ", "byte", " ", "for", 
+      " ", "byte", " ", "at", " ", 
+      RowBox[{
+       RowBox[{"Drive", "/", "inbox"}], "/"}]}], "<", "id", ">", 
+     RowBox[{"/", 
+      RowBox[{"<", 
+       RowBox[{"UTC", " ", "time"}], ">", 
+       RowBox[{"-", 
+        RowBox[{"<", 
+         RowBox[{"4", " ", "hex"}], ">", 
+         RowBox[{"/", 
+          RowBox[{"<", "name", ">"}]}]}]}]}]}]}], ",", "\n", "     ", 
+    "private", ",", " ", 
+    RowBox[{
+     RowBox[{
+     "readable", " ", "only", " ", "by", " ", "the", " ", "group", " ", 
+      "ccn2"}], "-", 
+     RowBox[{"insiders", " ", 
+      RowBox[{
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"so", " ", "ccn2", " ", "reads", " ", "it"}], ";", " ", 
+         RowBox[{"nobody", " ", "else"}]}], ")"}], ".", "\n", "   ", "No"}], " ",
+       "mode", " ", "lists"}]}], ",", " ", "reads", ",", " ", 
+    RowBox[{"replaces", " ", "or", " ", "deletes", " ", "a", " ", 
+     RowBox[{"file", ".", " ", "Keys"}], " ", "are", " ", "never", " ", 
+     "stored"}], ",", " ", 
+    RowBox[{
+     RowBox[{"only", " ", "their", " ", "SHA"}], "-", "256."}]}], " ", "*)"}],
+   "\n", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"driveVersion", " ", "=", " ", "\"\<1.0a1\>\""}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"driveRoot", " ", "=", " ", "\"\<Drive\>\""}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"driveMaxBytes", " ", "=", " ", "10485760"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"driveAccountQ", "[", "]"}], " ", ":=", " ", 
+     RowBox[{"StringStartsQ", "[", 
+      RowBox[{
+       RowBox[{"First", "[", 
+        RowBox[{"CloudObject", "[", "\"\<DriveKernel\>\"", "]"}], "]"}], ",", 
+       " ", "\"\<https://www.wolframcloud.com/obj/ccn/\>\""}], "]"}]}], ";"}],
+    "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"driveCustomers", "[", "]"}], " ", ":=", " ", 
+     RowBox[{"Replace", "[", 
+      RowBox[{
+       RowBox[{"Quiet", "[", 
+        RowBox[{"CloudGet", "[", 
+         RowBox[{"CloudObject", "[", 
+          RowBox[{"driveRoot", " ", "<>", " ", "\"\</customers\>\""}], "]"}], 
+         "]"}], "]"}], ",", " ", 
+       RowBox[{
+        RowBox[{"Except", "[", "_Association", "]"}], " ", "->", " ", 
+        RowBox[{"<|", "|>"}]}]}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"driveIdQ", "[", "id_", "]"}], " ", ":=", " ", 
+     RowBox[{
+      RowBox[{"StringQ", "[", "id", "]"}], " ", "&&", " ", 
+      RowBox[{"StringMatchQ", "[", 
+       RowBox[{"id", ",", " ", 
+        RowBox[{
+        "RegularExpression", "[", "\"\<[a-z0-9][a-z0-9-]{0,39}\>\"", "]"}]}], 
+       "]"}]}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"driveKeyQ", "[", 
+      RowBox[{"id_", ",", " ", "key_"}], "]"}], " ", ":=", " ", 
+     RowBox[{"Module", "[", 
+      RowBox[{
+       RowBox[{"{", "c", "}"}], ",", " ", 
+       RowBox[{
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"!", 
+            RowBox[{"driveIdQ", "[", "id", "]"}]}], " ", "||", " ", 
+           RowBox[{"!", 
+            RowBox[{"StringQ", "[", "key", "]"}]}], " ", "||", " ", 
+           RowBox[{"key", " ", "===", " ", "\"\<\>\""}]}], ",", " ", 
+          RowBox[{"Return", "[", "False", "]"}]}], "]"}], ";", " ", 
+        RowBox[{"c", " ", "=", " ", 
+         RowBox[{"driveCustomers", "[", "]"}]}], ";", " ", 
+        RowBox[{
+         RowBox[{"KeyExistsQ", "[", 
+          RowBox[{"c", ",", " ", "id"}], "]"}], " ", "&&", " ", 
+         RowBox[{"TrueQ", "[", 
+          RowBox[{
+           RowBox[{"c", "[", "id", "]"}], "[", "\"\<active\>\"", "]"}], "]"}],
+          " ", "&&", " ", 
+         RowBox[{
+          RowBox[{"Hash", "[", 
+           RowBox[{
+           "key", ",", " ", "\"\<SHA256\>\"", ",", " ", "\"\<HexString\>\""}],
+            "]"}], " ", "===", " ", 
+          RowBox[{
+           RowBox[{"c", "[", "id", "]"}], "[", "\"\<sha256\>\"", 
+           "]"}]}]}]}]}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"driveSafeName", "[", "name_String", "]"}], " ", ":=", " ", 
+     RowBox[{"Module", "[", 
+      RowBox[{
+       RowBox[{"{", "parts", "}"}], ",", " ", 
+       RowBox[{
+        RowBox[{"parts", " ", "=", " ", 
+         RowBox[{"Select", "[", 
+          RowBox[{
+           RowBox[{"StringSplit", "[", 
+            RowBox[{"name", ",", " ", "\"\</\>\""}], "]"}], ",", " ", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"#", " ", "=!=", " ", "\"\<\>\""}], " ", "&&", " ", 
+             RowBox[{"#", " ", "=!=", " ", "\"\<.\>\""}], " ", "&&", " ", 
+             RowBox[{"#", " ", "=!=", " ", "\"\<..\>\""}]}], " ", "&"}]}], 
+          "]"}]}], ";", " ", 
+        RowBox[{"parts", " ", "=", " ", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"StringTake", "[", 
+            RowBox[{
+             RowBox[{"StringReplace", "[", 
+              RowBox[{"#", ",", " ", 
+               RowBox[{
+                RowBox[{
+                "RegularExpression", 
+                 "[", "\"\<[\\\\\\\\:\\\"<>|?\\\\x00-\\\\x1f]\>\"", "]"}], 
+                " ", "->", " ", "\"\<_\>\""}]}], "]"}], ",", " ", 
+             RowBox[{"UpTo", "[", "100", "]"}]}], "]"}], " ", "&"}], " ", "/@",
+           " ", "parts"}]}], ";", " ", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{"parts", " ", "===", " ", 
+           RowBox[{"{", "}"}]}], ",", " ", "\"\<file\>\"", ",", " ", 
+          RowBox[{"StringRiffle", "[", 
+           RowBox[{
+            RowBox[{"Take", "[", 
+             RowBox[{"parts", ",", " ", 
+              RowBox[{"UpTo", "[", "8", "]"}]}], "]"}], ",", 
+            " ", "\"\</\>\""}], "]"}]}], "]"}]}]}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"driveSafeName", "[", "_", "]"}], " ", ":=", 
+     " ", "\"\<file\>\""}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"driveStamp", "[", "]"}], " ", ":=", " ", 
+     RowBox[{
+      RowBox[{"DateString", "[", 
+       RowBox[{
+        RowBox[{"TimeZoneConvert", "[", 
+         RowBox[{"Now", ",", " ", "0"}], "]"}], ",", " ", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Year\>\"", ",", " ", "\"\<Month\>\"", ",", 
+          " ", "\"\<Day\>\"", ",", " ", "\"\<-\>\"", ",", " ", "\"\<Hour\>\"",
+           ",", " ", "\"\<Minute\>\"", ",", " ", "\"\<Second\>\""}], "}"}]}], 
+       "]"}], " ", "<>", " ", "\"\<-\>\"", " ", "<>", " ", 
+      RowBox[{"IntegerString", "[", 
+       RowBox[{
+        RowBox[{"RandomInteger", "[", "65535", "]"}], ",", " ", "16", ",", 
+        " ", "4"}], "]"}]}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"driveFail", "[", "msg_String", "]"}], " ", ":=", " ", 
+     RowBox[{"<|", 
+      RowBox[{
+       RowBox[{"\"\<ok\>\"", " ", "->", " ", "False"}], ",", " ", 
+       RowBox[{"\"\<error\>\"", " ", "->", " ", "msg"}]}], "|>"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"drivePut", "[", "a_Association", "]"}], " ", ":=", " ", 
+     RowBox[{"Module", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+        "bytes", ",", " ", "data", ",", " ", "sha", ",", " ", "path", ",", 
+         " ", "obj"}], "}"}], ",", "\n", "  ", 
+       RowBox[{
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{"!", 
+           RowBox[{"driveKeyQ", "[", 
+            RowBox[{
+             RowBox[{"a", "[", "\"\<id\>\"", "]"}], ",", " ", 
+             RowBox[{"a", "[", "\"\<key\>\"", "]"}]}], "]"}]}], ",", " ", 
+          RowBox[{"Return", "[", 
+           RowBox[{"driveFail", "[", "\"\<refused\>\"", "]"}], "]"}]}], "]"}],
+         ";", "\n", "  ", 
+        RowBox[{"bytes", " ", "=", " ", 
+         RowBox[{"If", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"a", "[", "\"\<data\>\"", "]"}], " ", "===", 
+            " ", "\"\<\>\""}], ",", " ", 
+           RowBox[{"ByteArray", "[", 
+            RowBox[{"{", "}"}], "]"}], ",", " ", 
+           RowBox[{"Quiet", "[", 
+            RowBox[{"BaseDecode", "[", 
+             RowBox[{"a", "[", "\"\<data\>\"", "]"}], "]"}], "]"}]}], "]"}]}],
+         ";", "\n", "  ", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"!", 
+            RowBox[{"ByteArrayQ", "[", "bytes", "]"}]}], " ", "&&", " ", 
+           RowBox[{"bytes", " ", "=!=", " ", 
+            RowBox[{"ByteArray", "[", 
+             RowBox[{"{", "}"}], "]"}]}]}], ",", " ", 
+          RowBox[{"Return", "[", 
+           RowBox[{"driveFail", "[", "\"\<data is not base64\>\"", "]"}], 
+           "]"}]}], "]"}], ";", "\n", "  ", 
+        RowBox[{"data", " ", "=", " ", 
+         RowBox[{"Normal", "[", "bytes", "]"}]}], ";", "\n", "  ", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"Length", "[", "data", "]"}], " ", ">", " ", 
+           "driveMaxBytes"}], ",", " ", 
+          RowBox[{"Return", "[", 
+           RowBox[{"driveFail", "[", "\"\<too large\>\"", "]"}], "]"}]}], 
+         "]"}], ";", "\n", "  ", 
+        RowBox[{"sha", " ", "=", " ", 
+         RowBox[{"Hash", "[", 
+          RowBox[{
+          "bytes", ",", " ", "\"\<SHA256\>\"", ",", 
+           " ", "\"\<HexString\>\""}], "]"}]}], ";", "\n", "  ", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"ToLowerCase", "[", 
+            RowBox[{"a", "[", "\"\<sha256\>\"", "]"}], "]"}], " ", "=!=", " ",
+            "sha"}], ",", " ", 
+          RowBox[{"Return", "[", 
+           RowBox[{"driveFail", "[", "\"\<sha256 does not match\>\"", "]"}], 
+           "]"}]}], "]"}], ";", "\n", "  ", 
+        RowBox[{"path", " ", "=", " ", 
+         RowBox[{
+         "driveRoot", " ", "<>", " ", "\"\</inbox/\>\"", " ", "<>", " ", 
+          RowBox[{"a", "[", "\"\<id\>\"", "]"}], " ", "<>", " ", "\"\</\>\"", 
+          " ", "<>", " ", 
+          RowBox[{"driveStamp", "[", "]"}], " ", "<>", " ", "\"\</\>\"", " ", 
+          "<>", " ", 
+          RowBox[{"driveSafeName", "[", 
+           RowBox[{"a", "[", "\"\<name\>\"", "]"}], "]"}]}]}], ";", "\n", 
+        "  ", 
+        RowBox[{"obj", " ", "=", " ", 
+         RowBox[{"If", "[", 
+          RowBox[{
+           RowBox[{"data", " ", "===", " ", 
+            RowBox[{"{", "}"}]}], ",", " ", 
+           RowBox[{"CloudExport", "[", 
+            RowBox[{"\"\<\>\"", ",", " ", "\"\<String\>\"", ",", " ", 
+             RowBox[{"CloudObject", "[", "path", "]"}], ",", " ", 
+             RowBox[{"Permissions", " ", "->", " ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{
+                "PermissionsGroup", "[", "\"\<ccn2-insiders\>\"", "]"}], " ", 
+                "->", " ", "\"\<Read\>\""}], "}"}]}]}], "]"}], ",", " ", 
+           RowBox[{"CloudExport", "[", 
+            RowBox[{"data", ",", " ", "\"\<Byte\>\"", ",", " ", 
+             RowBox[{"CloudObject", "[", "path", "]"}], ",", " ", 
+             RowBox[{"Permissions", " ", "->", " ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{
+                "PermissionsGroup", "[", "\"\<ccn2-insiders\>\"", "]"}], " ", 
+                "->", " ", "\"\<Read\>\""}], "}"}]}]}], "]"}]}], "]"}]}], ";",
+         "\n", "  ", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"Head", "[", "obj", "]"}], " ", "=!=", " ", 
+           "CloudObject"}], ",", " ", 
+          RowBox[{"Return", "[", 
+           RowBox[{"driveFail", "[", "\"\<not stored\>\"", "]"}], "]"}]}], 
+         "]"}], ";", "\n", "  ", 
+        RowBox[{"<|", 
+         RowBox[{
+          RowBox[{"\"\<ok\>\"", " ", "->", " ", "True"}], ",", " ", 
+          RowBox[{"\"\<stored\>\"", " ", "->", " ", "path"}], ",", " ", 
+          RowBox[{"\"\<bytes\>\"", " ", "->", " ", 
+           RowBox[{"Length", "[", "data", "]"}]}], ",", " ", 
+          RowBox[{"\"\<sha256\>\"", " ", "->", " ", "sha"}]}], "|>"}]}]}], 
+      "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"driveHandle", "[", "a_Association", "]"}], " ", ":=", " ", 
+     RowBox[{"Switch", "[", 
+      RowBox[{
+       RowBox[{"a", "[", "\"\<mode\>\"", "]"}], ",", " ", "\"\<ping\>\"", ",",
+        " ", 
+       RowBox[{"<|", 
+        RowBox[{
+         RowBox[{"\"\<ok\>\"", " ", "->", " ", "True"}], ",", " ", 
+         RowBox[{"\"\<service\>\"", " ", "->", " ", "\"\<DriveKernel\>\""}], ",",
+          " ", 
+         RowBox[{"\"\<version\>\"", " ", "->", " ", "driveVersion"}]}], 
+        "|>"}], ",", " ", "\"\<put\>\"", ",", " ", 
+       RowBox[{"drivePut", "[", "a", "]"}], ",", " ", "_", ",", " ", 
+       RowBox[{"driveFail", "[", "\"\<unknown mode\>\"", "]"}]}], "]"}]}], 
+    ";"}], "\n", 
+   RowBox[{
+    RowBox[{"driveKernel", " ", "=", " ", 
+     RowBox[{"APIFunction", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"\"\<mode\>\"", " ", "->", " ", "\"\<String\>\""}], ",", " ", 
+         RowBox[{"\"\<id\>\"", " ", "->", " ", 
+          RowBox[{"\"\<String\>\"", " ", "->", " ", "\"\<\>\""}]}], ",", " ", 
+         
+         RowBox[{"\"\<key\>\"", " ", "->", " ", 
+          RowBox[{"\"\<String\>\"", " ", "->", " ", "\"\<\>\""}]}], ",", " ", 
+         
+         RowBox[{"\"\<name\>\"", " ", "->", " ", 
+          RowBox[{"\"\<String\>\"", " ", "->", " ", "\"\<\>\""}]}], ",", " ", 
+         
+         RowBox[{"\"\<sha256\>\"", " ", "->", " ", 
+          RowBox[{"\"\<String\>\"", " ", "->", " ", "\"\<\>\""}]}], ",", " ", 
+         
+         RowBox[{"\"\<data\>\"", " ", "->", " ", 
+          RowBox[{"\"\<String\>\"", " ", "->", " ", "\"\<\>\""}]}]}], "}"}], ",",
+        " ", 
+       RowBox[{
+        RowBox[{"driveHandle", "[", "#", "]"}], " ", "&"}], ",", 
+       " ", "\"\<JSON\>\""}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"ffDriveKernelSave", "[", "]"}], " ", ":=", " ", 
+     RowBox[{"Module", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{
+         "base", " ", "=", " ", "\"\<AI/freeform/ff/drivekernel/\>\""}], ",", 
+         " ", 
+         RowBox[{"names", " ", "=", " ", 
+          RowBox[{"{", 
+           
+           RowBox[{"\"\<driveAccountQ\>\"", ",", " ", "\"\<driveCustomers\>\"",
+             ",", " ", "\"\<driveIdQ\>\"", ",", " ", "\"\<driveKeyQ\>\"", ",",
+             " ", "\"\<driveSafeName\>\"", ",", " ", "\"\<driveStamp\>\"", ",",
+             " ", "\"\<driveFail\>\"", ",", " ", "\"\<drivePut\>\"", ",", 
+            " ", "\"\<driveHandle\>\""}], "}"}]}]}], "}"}], ",", "\n", "  ", 
+       RowBox[{
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{"!", 
+           RowBox[{"driveAccountQ", "[", "]"}]}], ",", " ", 
+          RowBox[{
+          "Return", 
+           "[", "\"\<Refused: sign in to ccn first (the address must begin \
+https://www.wolframcloud.com/obj/ccn/).\>\"", "]"}]}], "]"}], ";", "\n", "  ", 
+        RowBox[{"Scan", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"CloudSave", "[", 
+            RowBox[{
+             RowBox[{"Evaluate", "[", 
+              RowBox[{"Symbol", "[", "#", "]"}], "]"}], ",", " ", 
+             RowBox[{"CloudObject", "[", 
+              RowBox[{"base", " ", "<>", " ", "#"}], "]"}]}], "]"}], " ", 
+           "&"}], ",", " ", "names"}], "]"}], ";", "\n", "  ", 
+        RowBox[{"CloudSave", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+           "driveVersion", ",", " ", "driveRoot", ",", " ", "driveMaxBytes", ",",
+             " ", "driveAccountQ", ",", " ", "driveCustomers", ",", " ", 
+            "driveIdQ", ",", " ", "driveKeyQ", ",", " ", "driveSafeName", ",",
+             " ", "driveStamp", ",", " ", "driveFail", ",", " ", "drivePut", ",",
+             " ", "driveHandle"}], "}"}], ",", " ", 
+          RowBox[{"CloudObject", "[", 
+           RowBox[{"base", " ", "<>", " ", "\"\<DriveKernelBundle\>\""}], 
+           "]"}]}], "]"}], ";", "\n", "  ", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"First", "[", 
+           RowBox[{"CloudObject", "[", 
+            RowBox[{"base", " ", "<>", " ", "\"\<DriveKernelBundle\>\""}], 
+            "]"}], "]"}], ",", " ", 
+          RowBox[{"First", "[", 
+           RowBox[{"CloudDeploy", "[", 
+            RowBox[{"driveKernel", ",", " ", 
+             RowBox[{"CloudObject", "[", "\"\<DriveKernel\>\"", "]"}], ",", 
+             " ", 
+             RowBox[{"Permissions", " ", "->", " ", "\"\<Public\>\""}]}], 
+            "]"}], "]"}]}], "}"}]}]}], "]"}]}], ";"}], "\n", 
+   RowBox[{"ffDriveKernelSave", "[", "]"}]}]}]], "Input",ExpressionUUID->\
+"dcd561dc-c817-4579-89f3-89522088cb56"]
+},
+WindowSize->{808, 878},
+WindowMargins->{{4, Automatic}, {Automatic, 4}},
+Visible->False,
+FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (May 19, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"74eee203-5029-4e01-a732-687afe7d5cbc"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[554, 20, 18908, 460, 70, "Input",ExpressionUUID->"dcd561dc-c817-4579-89f3-89522088cb56"]
+}
+]
+*)
+
+(* End of internal cache information *)
+
