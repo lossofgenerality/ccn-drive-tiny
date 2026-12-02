@@ -36,7 +36,7 @@
 
 ## 4. CCN's side: the kernel and the customers
 
-4.1. **DriveKernel**, the public API at `https://www.wolframcloud.com/obj/ccn/DriveKernel`, in account `ccn` (decided by `common/cloud-accounts.md`: people outside reach only `ccn`). Release notebook `kernel/ff_drivekernel.nb`, the first customer `kernel/notebook_ccn.nb` (copies in the owner's `noor/ccn-drive-tiny/`); code and steps: `kernel/drivekernel-code.md`.
+4.1. **DriveKernel**, the public API at `https://www.wolframcloud.com/obj/ccn/DriveKernel`, in account `ccn` (decided by `common/cloud-accounts.md`: people outside reach only `ccn`). Release notebook `kernel/ff_drivekernel.nb`, the first customer `kernel/notebook_ccn.nb` (copies in the owner's `noor/ccn-drive-tiny/`); code and steps: `kernel/drivekernel-code.md`; the whole process, to repeat it: `docs/ccn-drive-tiny-runbook.md` (and `.pdf`).
 4.2. **Released by the owner only,** signed in to `ccn`, from a fresh notebook; the release refuses on any other account. Claude never writes, deploys or deletes in the Cloud.
 4.3. **One ID and one key per customer,** made by the owner (`driveAddCustomer`); the key is shown once and only its SHA-256 is kept. A customer can be stopped at once (`driveSetActive[id, False]`).
 4.4. **Where files land:** `ccn/Drive/inbox/<id>/<UTC time>-<4 hex>/<name>`, private; the files and their folders readable only by the group `ccn2-insiders` (from 1.0a2), so CCN lists and reads them from `ccn2` and nobody else can. The uploader's log gives each file's address.
