@@ -18,6 +18,16 @@ pdf system-requirements-and-limitations.md system-requirements-and-limitations.p
 pdf wolfram-and-notebooks.md wolfram-and-notebooks.pdf "CCN Drive Tiny: the Wolfram side and the notebooks" .
 pdf customer-installation-guide.md customer-installation-guide.pdf "CCN Drive: installation and use" .
 
+# web pages of the documents, for GitHub Pages (self-contained)
+web() { pandoc -f markdown+hard_line_breaks-yaml_metadata_block-multiline_tables-simple_tables "$1" -s --embed-resources \
+  --resource-path=. --css "$CSS" --metadata title="$2" -V title= -o "${1%.md}.html"; }
+web ccn-drive-tiny-runbook.md "CCN Drive Tiny: the complete process"
+web functional-specification.md "CCN Drive Tiny: functional specification"
+web implementation-specification.md "CCN Drive Tiny: implementation specification"
+web system-requirements-and-limitations.md "CCN Drive Tiny: system requirements and limitations"
+web wolfram-and-notebooks.md "CCN Drive Tiny: the Wolfram side and the notebooks"
+web customer-installation-guide.md "CCN Drive: installation and use"
+
 # manual: one PDF per page (links between pages), and all pages in one PDF (links inside it)
 MCSS="$DOCS/tools/man.css"
 mpdf() {   # $1 markdown, $2 pdf, $3 title, $4 resource dir
@@ -43,3 +53,7 @@ cp all.md.src .all.md
 mpdf .all.md ../ccn-drive-tiny-manual.pdf "CCN Drive Tiny manual" .
 rm -f .all.md
 echo built
+# the landing page
+cd "$DOCS"
+pandoc -f markdown-yaml_metadata_block tools/index.md -s --embed-resources --resource-path=. --css "$CSS" \
+  --metadata title="CCN Drive Tiny: documentation" -V title= -o index.html
