@@ -14,7 +14,7 @@
 | Windows drive and uploader | Windows PowerShell 5.1 | `windows/install.cmd`, `windows/install.ps1`, `windows/ccn-drive-uploader.ps1` | the customer's PC |
 | DriveKernel | Wolfram Language | `kernel/ff_drivekernel.nb`, `kernel/drivekernel-code.md` | Wolfram Cloud, account `ccn` |
 | Customer functions | Wolfram Language | `kernel/notebook_ccn.nb` | the owner's Mac, signed in to `ccn` |
-| Tests | Python 3, bash | `tests/mock_drivekernel.py`, `tests/test_macos_uploader.sh` | any Linux or Mac |
+| Tests | Python 3, bash, PowerShell 7 | `tests/mock_drivekernel.py`, `tests/test_macos_uploader.sh`, `tests/test_windows_uploader.sh` | any Linux or Mac |
 
 ## 2. The drive
 
@@ -68,6 +68,7 @@
 ## 8. Testing
 
 8.1. `tests/test_macos_uploader.sh` against `tests/mock_drivekernel.py`: 10 of 10 (2 December 2026).
+8.1a. `tests/test_windows_uploader.sh` (the Windows uploader in PowerShell 7) against the same: 16 of 16 (3 December 2026).
 8.2. Kernel helper functions checked in Wolfram with cloud functions blocked: `driveSafeName`, `driveIdQ`, SHA-256 of decoded base64 equal to the standard SHA-256, the key format.
 8.3. Live: runbook stages A to F (`ccn-drive-tiny-runbook.md`), passed on the owner's Mac on 2 December 2026.
 

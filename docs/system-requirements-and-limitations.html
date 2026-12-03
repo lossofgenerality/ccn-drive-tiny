@@ -54,7 +54,12 @@ files on a removable volume; it must be allowed.</p>
 <h3 id="windows">1.2. Windows</h3>
 <p>1.2.1. <strong>Expected to work:</strong> Windows 10 and 11, with
 Windows PowerShell 5.1 (included). <strong>Not yet tried on a
-PC.</strong><br />
+PC.</strong> The uploader passes its 16 tests
+(<code>tests/test_windows_uploader.sh</code>) in PowerShell 7 on Linux,
+3 December 2026: names with accents and Japanese kept, offline and back
+online, Too large, a wrong key. Not covered there: the drive letter
+(<code>subst</code>), the Startup shortcut, <code>install.ps1</code>,
+and Windows PowerShell 5.1 itself.<br />
 1.2.2. <strong>Uses only what Windows includes:</strong> PowerShell 5.1,
 <code>subst</code>, <code>icacls</code>. No drivers, no administrator
 rights.<br />

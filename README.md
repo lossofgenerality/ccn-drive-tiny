@@ -2,7 +2,7 @@
 
 # CCN Drive Tiny
 
-*Version 1.0a2, 2 December 2026, 21:35 (Dublin); 1.0a1 tested end to end on the owner's Mac at 21:16 (`probe-from-hikari.txt` stored in `ccn`). By Dara O Shayda and Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory. **Mac: working (2 December 2026). Windows: not yet tried. Kernel 1.0a2: to be released by the owner.***
+*Version 1.0a2, 2 December 2026, 21:35 (Dublin); 1.0a1 tested end to end on the owner's Mac at 21:16 (`probe-from-hikari.txt` stored in `ccn`). By Dara O Shayda and Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory. **Mac: working (2 December 2026). Windows: the uploader passes its 16 tests in PowerShell 7 (3 December 2026); not yet tried on a PC. Kernel 1.0a2: to be released by the owner.***
 
 ## 1. What it is
 

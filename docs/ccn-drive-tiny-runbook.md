@@ -157,7 +157,7 @@ CopyFile[files[[-1]], FileNameJoin[{$HomeDirectory, "Downloads", FileNameTake[Fi
 ```
    9.3.6. **All customers at once:** `CloudObjects["https://www.wolframcloud.com/obj/ccn/Drive/inbox"]` lists one folder per customer ID.
 
-## 10. Windows (written, not yet tried on a PC)
+## 10. Windows (uploader tested in PowerShell 7, 3 December 2026; not yet tried on a PC)
 
 10.1. Copy the `windows` folder to the PC; double-click **`install.cmd`**; give the ID and key.
 10.2. **Expected:** "Done. Drive K: (CCN Drive) is in File Explorer and in every Save dialogue."

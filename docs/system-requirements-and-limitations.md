@@ -16,7 +16,7 @@
 
 ### 1.2. Windows
 
-1.2.1. **Expected to work:** Windows 10 and 11, with Windows PowerShell 5.1 (included). **Not yet tried on a PC.**
+1.2.1. **Expected to work:** Windows 10 and 11, with Windows PowerShell 5.1 (included). **Not yet tried on a PC.** The uploader passes its 16 tests (`tests/test_windows_uploader.sh`) in PowerShell 7 on Linux, 3 December 2026: names with accents and Japanese kept, offline and back online, Too large, a wrong key. Not covered there: the drive letter (`subst`), the Startup shortcut, `install.ps1`, and Windows PowerShell 5.1 itself.
 1.2.2. **Uses only what Windows includes:** PowerShell 5.1, `subst`, `icacls`. No drivers, no administrator rights.
 1.2.3. **A free drive letter** among `K J L M N P … Z`.
 1.2.4. **PowerShell scripts must be allowed** for the user: the installer runs them with `-ExecutionPolicy Bypass`; a company policy that forbids this stops the installation.

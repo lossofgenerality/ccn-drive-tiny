@@ -88,9 +88,10 @@ its own manual page: <code>man/index.md</code>.</em></p>
 </tr>
 <tr class="odd">
 <td>Tests</td>
-<td>Python 3, bash</td>
+<td>Python 3, bash, PowerShell 7</td>
 <td><code>tests/mock_drivekernel.py</code>,
-<code>tests/test_macos_uploader.sh</code></td>
+<code>tests/test_macos_uploader.sh</code>,
+<code>tests/test_windows_uploader.sh</code></td>
 <td>any Linux or Mac</td>
 </tr>
 </tbody>
@@ -268,6 +269,8 @@ comparison); comment openers and closers balance.</p>
 <p>8.1. <code>tests/test_macos_uploader.sh</code> against
 <code>tests/mock_drivekernel.py</code>: 10 of 10 (2 December
 2026).<br />
+8.1a. <code>tests/test_windows_uploader.sh</code> (the Windows uploader
+in PowerShell 7) against the same: 16 of 16 (3 December 2026).<br />
 8.2. Kernel helper functions checked in Wolfram with cloud functions
 blocked: <code>driveSafeName</code>, <code>driveIdQ</code>, SHA-256 of
 decoded base64 equal to the standard SHA-256, the key format.<br />

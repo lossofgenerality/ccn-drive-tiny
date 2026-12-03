@@ -18,6 +18,7 @@ $Max    = if ($Cfg.maxBytes) { [int64]$Cfg.maxBytes } else { 10MB }
 $Settle = if ($Cfg.settleSeconds) { [int]$Cfg.settleSeconds } else { 5 }
 $Poll   = if ($Cfg.pollSeconds) { [int]$Cfg.pollSeconds } else { 5 }
 $Skip   = @('Uploaded', 'Too large')
+$Sep    = [string][IO.Path]::DirectorySeparatorChar   # '\' on Windows; lets the tests run elsewhere
 
 function Write-Log([string]$m) {
   Add-Content -LiteralPath $Log -Value ("{0}  {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m) -Encoding UTF8
@@ -32,7 +33,7 @@ function Initialize-Drive {
     if (-not (Test-Path -LiteralPath $d)) { New-Item -ItemType Directory -Path $d | Out-Null }
   }
   $letter = "$($Cfg.letter):"
-  if (-not (Test-Path -LiteralPath "$letter\")) {
+  if ($env:OS -eq 'Windows_NT' -and -not (Test-Path -LiteralPath "$letter\")) {
     & subst.exe $letter $Root | Out-Null
     Write-Log "drive $letter given to $Root"
   }
@@ -59,7 +60,7 @@ function Invoke-Pass {
   $now = Get-Date
   $files = Get-ChildItem -LiteralPath $Root -File -Recurse -Force -ErrorAction SilentlyContinue | Where-Object {
     $rel = $_.FullName.Substring($Root.Length + 1)
-    -not ($Skip | Where-Object { $rel -like "$_\*" }) -and
+    -not ($Skip | Where-Object { $rel -like "$_$Sep*" }) -and
     -not $_.Name.StartsWith('.') -and -not $_.Name.StartsWith('~$') -and
     -not ($_.Attributes -band [IO.FileAttributes]::Hidden) -and
     $_.Extension -notin @('.tmp', '.part', '.crdownload') -and
@@ -76,7 +77,7 @@ function Invoke-Pass {
     try {
       $bytes = [IO.File]::ReadAllBytes($f.FullName)
       $sha = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-      $body = @{ mode = 'put'; id = $Cfg.id; key = $Cfg.key; name = ($rel -replace '\\', '/');
+      $body = @{ mode = 'put'; id = $Cfg.id; key = $Cfg.key; name = ($rel.Replace($Sep, '/'));
                  sha256 = $sha; data = [Convert]::ToBase64String($bytes) }
       $r = Invoke-RestMethod -Uri $Cfg.url -Method Post -Body $body -TimeoutSec 180
       if ($r.ok -eq $true) {
