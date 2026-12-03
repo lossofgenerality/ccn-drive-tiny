@@ -17,9 +17,16 @@ if (Test-Path -LiteralPath $Cfg) {
   Write-Host 'A configuration already exists; it is kept.'
   $letter = (Get-Content -LiteralPath $Cfg -Raw | ConvertFrom-Json).letter
 } else {
-  $id  = Read-Host 'Your CCN Drive ID (given by CCN)'
-  $sec = Read-Host 'Your CCN Drive key (given by CCN; not shown)' -AsSecureString
-  $key = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+  # spaces and quote marks are dropped anywhere (the CCN key standard); IDs and keys are lower case
+  $clean = { param($t) ($t -replace "[\s`"'\u2018\u2019\u201C\u201D]", '').ToLowerInvariant() }
+  $id  = & $clean (Read-Host 'Your CCN Drive ID (given by CCN)')
+  while ($true) {
+    $sec = Read-Host 'Your CCN Drive key (given by CCN; not shown)' -AsSecureString
+    $key = & $clean ([Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec)))
+    if ($key -match '^[0-9a-f]{64}$') { break }
+    Write-Host ("That key has {0} usable characters; a CCN Drive key is 64 characters, 0-9 and a-f. Please type it again." -f $key.Length)
+  }
+  Write-Host ("Key accepted: 64 characters, begins {0}, ends {1}. Check these with CCN." -f $key.Substring(0,4), $key.Substring(60,4))
   $used = (Get-PSDrive -PSProvider FileSystem).Name
   $letter = @('K','J','L','M','N','P','Q','R','S','T','U','V','W','X','Y','Z') | Where-Object { $_ -notin $used } | Select-Object -First 1
   if (-not $letter) { throw 'No free drive letter.' }

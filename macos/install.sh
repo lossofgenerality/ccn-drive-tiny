@@ -18,8 +18,16 @@ mkdir -p "$APP" "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
 if [ -f "$APP/config" ]; then
   echo "A configuration already exists; it is kept."
 else
-  read -r -p "Your CCN Drive ID (given by CCN): " DRIVE_ID
-  read -r -s -p "Your CCN Drive key (given by CCN; not shown): " DRIVE_KEY; echo
+  # spaces and quote marks are dropped anywhere (the CCN key standard); IDs and keys are lower case
+  clean() { printf '%s' "$1" | LC_ALL=C sed -e "s/[[:space:]\"']//g" -e $'s/\xe2\x80[\x98\x99\x9c\x9d]//g' | tr 'A-Z' 'a-z'; }
+  read -r -p "Your CCN Drive ID (given by CCN): " DRIVE_ID; DRIVE_ID="$(clean "$DRIVE_ID")"
+  while :; do
+    read -r -s -p "Your CCN Drive key (given by CCN; not shown): " DRIVE_KEY; echo
+    DRIVE_KEY="$(clean "$DRIVE_KEY")"
+    if printf '%s' "$DRIVE_KEY" | grep -Eq '^[0-9a-f]{64}$'; then break; fi
+    echo "That key has ${#DRIVE_KEY} usable characters; a CCN Drive key is 64 characters, 0-9 and a-f. Please type it again."
+  done
+  echo "Key accepted: 64 characters, begins ${DRIVE_KEY:0:4}, ends ${DRIVE_KEY:60:4}. Check these with CCN."
   umask 077
   cat > "$APP/config" <<EOF
 DRIVE_URL="$URL_DEFAULT"
