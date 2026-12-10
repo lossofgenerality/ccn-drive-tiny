@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CCN Drive keys</title>
+<style>
+  :root { --o:#fa8f2b; --ink:#1f2937; --mute:#6b7280; --line:#e5e7eb; --ok:#15803d; --bad:#b91c1c; }
+  * { box-sizing:border-box }
+  body { font-family:"Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); max-width:46em; margin:1.2em auto; padding:0 1em; line-height:1.45 }
+  .mark img { width:200px; height:auto; display:block }
+  h1 { font-size:1.5em; margin:.6em 0 .1em }
+  .sub { color:var(--mute); margin:0 0 1em; font-size:.92em }
+  section { border:1px solid var(--line); border-radius:10px; padding:1em 1.1em; margin:1em 0 }
+  h2 { font-size:1.08em; margin:0 0 .6em }
+  label { display:block; font-weight:600; margin:.5em 0 .25em }
+  input[type=text], input[type=password] { width:100%; font:inherit; padding:.55em .7em; border:1px solid #cbd5e1; border-radius:7px }
+  .row { display:flex; gap:.6em; align-items:end; flex-wrap:wrap } .row > div { flex:1 1 16em }
+  button { font:inherit; font-weight:600; border:0; border-radius:7px; padding:.55em 1.1em; background:var(--o); color:#fff; cursor:pointer }
+  button.plain { background:#fff; color:var(--ink); border:1px solid #cbd5e1 } button.stop { background:var(--bad) } button.small { padding:.3em .75em; font-size:.9em }
+  button:disabled { opacity:.5; cursor:default }
+  .st { margin:.6em 0 0; min-height:1.3em } .st.ok { color:var(--ok) } .st.bad { color:var(--bad) }
+  .new { background:#fff7ed; border:2px solid var(--o); border-radius:10px; padding:1em; margin-top:1em }
+  .new .v { font-family:"Noto Sans Mono",ui-monospace,monospace; font-size:1.05em; word-break:break-all; background:#fff; border:1px solid var(--line); border-radius:6px; padding:.4em .6em; margin:.2em 0 .6em }
+  .warn { color:var(--bad); font-weight:600 }
+  table { border-collapse:collapse; width:100%; font-size:.95em } td, th { border-bottom:1px solid var(--line); padding:.45em .4em; text-align:left }
+  td.st-on { color:var(--ok) } td.st-off { color:var(--bad) }
+  ol { padding-left:1.4em } ol li { margin:.25em 0 }
+  .foot { color:var(--mute); font-size:.85em; margin-top:2em; border-top:1px solid var(--line); padding-top:.6em }
+  [hidden] { display:none !important }
+</style>
+</head>
+<body>
+<div class="mark"><img src="../ccn-brand-stacked.png" alt="Computational Classnotes"></div>
+<h1>CCN Drive keys</h1>
+<p class="sub">Make, list and stop CCN Drives with your own admin key. Last updated 10 December 2026, 18:45 (Dublin time).</p>
+
+<section id="signin">
+  <h2>1. Your admin key</h2>
+  <div class="row">
+    <div><label for="akey">Admin key</label><input id="akey" type="password" autocomplete="off" spellcheck="false" placeholder="for example SFX-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"></div>
+    <div style="flex:0 0 auto"><button id="go">Open</button></div>
+  </div>
+  <p class="st" id="sst"></p>
+</section>
+
+<section id="make" hidden>
+  <h2>2. A new drive</h2>
+  <div class="row">
+    <div><label for="dname">Name of the computer <span id="pfx" style="font-weight:400;color:var(--mute)"></span></label><input id="dname" type="text" autocomplete="off" spellcheck="false" placeholder="for example ceo-laptop"></div>
+    <div style="flex:0 0 auto"><button id="mk">Make the drive</button></div>
+  </div>
+  <p class="st" id="mst"></p>
+  <div class="new" id="newBox" hidden>
+    <div><b>Drive ID</b> <button class="plain small" data-copy="nid">Copy</button></div>
+    <div class="v" id="nid"></div>
+    <div><b>Key</b> <button class="plain small" data-copy="nkey">Copy</button></div>
+    <div class="v" id="nkey"></div>
+    <p class="warn">The key is shown only now. Copy it to your secret place, then press Done. It is never sent by email or chat.</p>
+    <button id="done" class="plain">Done</button>
+  </div>
+</section>
+
+<section id="list" hidden>
+  <h2>3. Your drives</h2>
+  <table><thead><tr><th>Drive</th><th>State</th><th>Made</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  <p class="st" id="lst"></p>
+</section>
+
+<section>
+  <h2>How to use this page</h2>
+  <ol>
+    <li>Type your admin key and press Open. Your drives are listed.</li>
+    <li>For each computer, type a short name (for example <code>ceo-laptop</code>) and press Make the drive. Copy the drive ID and its key; the key is shown once.</li>
+    <li>Give the person installing CCN Drive the ID and the key. They paste them into the installer.</li>
+    <li>If a computer is lost or a key has leaked, press Stop beside its drive. Start lets it in again.</li>
+    <li>Close the page when you finish. Your admin key is not kept on this computer.</li>
+  </ol>
+</section>
+
+<p class="foot">© Computational Classnotes · All rights reserved. No copying or cloning without written permission.</p>
+
+<script>
+/* CCN Drive keys: talks only to DriveKernel (account ccn). The admin key stays in this page's memory, never stored. */
+const KERNEL = 'https://www.wolframcloud.com/obj/ccn/DriveKernel';
+const MOCK = /[?&]mock=1/.test(location.search);
+const $ = s => document.querySelector(s);
+const QUOTES = /[\s"'`‘’‚‛“”„‟′″«»‹›＂＇]/g;           // the house standard: every space and quote mark dropped
+const clean = k => (k || '').replace(QUOTES, '');
+let ADMIN = '', WHO = null;
+
+async function call(params) {
+  if (MOCK) return mock(params);
+  const r = await fetch(KERNEL, { method: 'POST', body: new URLSearchParams(params) });
+  const t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { throw new Error('the service answered HTTP ' + r.status); }
+  return j;
+}
+const say = (el, cls, t) => { el.className = 'st ' + cls; el.textContent = t; };
+const human = e => ({ 'refused': 'That admin key was not accepted.', 'not one of your drives': 'That drive is not one of yours.' }[e] || e);
+
+async function open_() {
+  ADMIN = clean($('#akey').value); $('#akey').value = '';
+  if (ADMIN.length < 16) { say($('#sst'), 'bad', 'Please type your admin key.'); return; }
+  say($('#sst'), '', 'Opening…'); $('#go').disabled = true;
+  try { const j = await call({ mode: 'admin_list', admin: ADMIN });
+    if (!j.ok) throw new Error(human(j.error));
+    WHO = j; say($('#sst'), 'ok', `Open for ${j.admin}${j.prefix ? ' (drives ' + j.prefix + '-…)' : ' (every drive)'}.`);
+    $('#pfx').textContent = j.prefix ? `(the ID will be ${j.prefix}-name)` : '(the full ID)';
+    $('#make').hidden = $('#list').hidden = false; show(j.drives);
+  } catch (e) { ADMIN = ''; say($('#sst'), 'bad', e.message); }
+  $('#go').disabled = false;
+}
+function show(drives) {
+  const tb = $('#rows'); tb.textContent = '';
+  if (!drives.length) { say($('#lst'), '', 'No drives yet.'); return; } say($('#lst'), '', '');
+  for (const d of drives) {
+    const tr = document.createElement('tr');
+    const td = (t, c) => { const x = document.createElement('td'); x.textContent = t; if (c) x.className = c; tr.appendChild(x); return x; };
+    td(d.id); td(d.active ? 'working' : 'stopped', d.active ? 'st-on' : 'st-off'); td((d.added || '').slice(0, 10));
+    const b = document.createElement('button'); b.className = 'small ' + (d.active ? 'stop' : 'plain'); b.textContent = d.active ? 'Stop' : 'Start';
+    b.onclick = () => flip(d, b); td('').appendChild(b); tb.appendChild(tr);
+  }
+}
+async function refresh() { const j = await call({ mode: 'admin_list', admin: ADMIN }); if (j.ok) show(j.drives); }
+async function flip(d, b) {
+  if (d.active && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Stop: sure?'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Stop'; }, 4000); return; }
+  b.disabled = true;
+  try { const j = await call({ mode: d.active ? 'admin_stop' : 'admin_start', admin: ADMIN, id: d.id });
+    if (!j.ok) throw new Error(human(j.error)); say($('#lst'), 'ok', `${d.id} ${j.active ? 'started' : 'stopped'}.`); await refresh();
+  } catch (e) { say($('#lst'), 'bad', e.message); b.disabled = false; }
+}
+async function make() {
+  const name = clean($('#dname').value).toLowerCase();
+  if (!name) { say($('#mst'), 'bad', 'Please type a name for the computer.'); return; }
+  $('#mk').disabled = true; say($('#mst'), '', 'Making…');
+  try { const j = await call({ mode: 'admin_new', admin: ADMIN, name });
+    if (!j.ok) throw new Error(human(j.error));
+    $('#nid').textContent = j.id; $('#nkey').textContent = j.key; $('#newBox').hidden = false; $('#dname').value = '';
+    say($('#mst'), 'ok', `${j.id} is made.`); await refresh();
+  } catch (e) { say($('#mst'), 'bad', e.message); }
+  $('#mk').disabled = false;
+}
+$('#go').onclick = open_; $('#akey').addEventListener('keydown', e => { if (e.key === 'Enter') open_(); });
+$('#mk').onclick = make; $('#dname').addEventListener('keydown', e => { if (e.key === 'Enter') make(); });
+$('#done').onclick = () => { $('#nkey').textContent = ''; $('#nid').textContent = ''; $('#newBox').hidden = true; say($('#mst'), '', ''); };
+document.addEventListener('click', e => { const id = e.target.dataset && e.target.dataset.copy; if (!id) return;
+  navigator.clipboard.writeText($('#' + id).textContent).then(() => { e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy', 1500); }); });
+
+/* test mode (?mock=1): "demo-admin-key-0001" is an organisation's admin for "demo"; "demo-super-key-0001" a superadmin */
+const M = { drives: { 'demo-orders': { active: true, added: '2026-12-03T14:32:00' }, 'other-co': { active: true, added: '2026-12-04T10:00:00' } } };
+function mock(p) {
+  const adm = { 'demo-admin-key-0001': { admin: 'Demo manager', role: 'admin', prefix: 'demo' }, 'demo-super-key-0001': { admin: 'Owner', role: 'superadmin', prefix: '' } }[p.admin];
+  if (!adm) return { ok: false, error: 'refused' };
+  const mine = id => adm.role === 'superadmin' || id.startsWith(adm.prefix + '-');
+  const list = () => ({ ok: true, ...adm, drives: Object.entries(M.drives).filter(([id]) => mine(id)).map(([id, d]) => ({ id, ...d })).sort((a, b) => a.id.localeCompare(b.id)) });
+  if (p.mode === 'admin_list') return list();
+  if (p.mode === 'admin_new') { const id = adm.role === 'superadmin' ? p.name : adm.prefix + '-' + p.name.replace(new RegExp('^' + adm.prefix + '-'), '');
+    if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(id)) return { ok: false, error: 'a name is letters a to z, digits and -, up to 40 characters in all' };
+    if (M.drives[id]) return { ok: false, error: id + ' exists already' };
+    M.drives[id] = { active: true, added: new Date().toISOString() }; return { ok: true, id, key: [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join('') }; }
+  if (p.mode === 'admin_stop' || p.mode === 'admin_start') { if (!M.drives[p.id]) return { ok: false, error: 'no such drive' }; if (!mine(p.id)) return { ok: false, error: 'not one of your drives' };
+    M.drives[p.id].active = p.mode === 'admin_start'; return { ok: true, id: p.id, active: M.drives[p.id].active }; }
+  return { ok: false, error: 'unknown mode' };
+}
+</script>
+</body>
+</html>

@@ -8,13 +8,14 @@
 
 1.1. **Mode line:** `mode = ccn`. Sign in to `ccn`, open a **fresh** notebook, paste the cell, evaluate it (the last line releases), quit the kernel, sign back in to `ccn2`.
 1.2. **The account guard:** the release refuses unless the account resolves to `https://www.wolframcloud.com/obj/ccn/`.
-1.3. **It writes:** the functions under `AI/freeform/ff/drivekernel/`, the bundle `AI/freeform/ff/drivekernel/DriveKernelBundle` (private), and the public API `DriveKernel`.
+1.3. **1.0a3 (10 December 2026):** adds the admin modes used by the web page https://lossofgenerality.github.io/ccn-drive-tiny/keys/ (make, list, stop and start drives with an admin's own key; no notebook). Who may issue drives is set once with `kernel/ccn_drive_admins.nb`.
+1.4. **It writes:** the functions under `AI/freeform/ff/drivekernel/`, the bundle `AI/freeform/ff/drivekernel/DriveKernelBundle` (private), and the public API `DriveKernel`.
 
 ```wolfram
 (*1*)
-(* id: db62316a-6839-4f0a-9cfa-a40db989e370 · ff_drivekernel · cell 1 of 1 · updated 2026-12-02 21:30 UTC *)
+(* id: db62316a-6839-4f0a-9cfa-a40db989e370 · ff_drivekernel · cell 1 of 1 · updated 2026-12-10 18:40 UTC *)
 (* DriveKernel: the CCN Cloud kernel of CCN Drive Tiny, in account ccn (outside).
-   © Computational Classnotes · CC BY-NC-SA 4.0
+   © Computational Classnotes · All rights reserved. No copying or cloning without written permission. (The code keeps its own licence, CC BY-NC-SA 4.0.)
    By Dara O Shayda and Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory
    mode "ping": no key; says the kernel is live.
    mode "put": id, key, name, sha256, data (base64 of the file). Checks the customer's key against the
@@ -24,8 +25,15 @@
      same "Read", so ccn2 can list them. It answers "ok" only once the stored file exists, with its address.
    1.0a2 (2 December 2026): folders readable by ccn2-insiders; the check before "ok"; the address returned;
      the release also opens the folders stored before (driveShareAll).
+   1.0a3 (10 December 2026): drives are made, listed and stopped by an admin's own key, from the web page
+     "CCN Drive keys", with no notebook (owner, 10 December 2026, 18:07 to 18:13). Modes admin_list,
+     admin_new, admin_stop, admin_start, each with "admin" = the admin's key. A superadmin (the owner, CCN's
+     admins) acts on every drive and names it in full; an organisation's admin acts only on the drives whose
+     ID begins with its prefix and "-" (e.g. sfx-ray-), and gives only the rest of the name. Admin keys are
+     kept in the private object Drive/admins as scrypt derived keys (GenerateDerivedKey), never in the clear;
+     added by the owner with driveAdminAdd[name, key, "superadmin"] or driveAdminAdd[name, key, "admin", prefix].
    No mode lists, reads, replaces or deletes a file. Keys are never stored, only their SHA-256. *)
-driveVersion = "1.0a2";
+driveVersion = "1.0a3";
 driveRoot = "Drive";
 driveMaxBytes = 10485760;
 driveAccountQ[] := StringStartsQ[First[CloudObject["DriveKernel"]], "https://www.wolframcloud.com/obj/ccn/"];
@@ -52,12 +60,50 @@ drivePut[a_Association] := Module[{bytes, data, sha, dir, path, obj},
   If[Head[obj] =!= CloudObject || !TrueQ[Quiet[FileExistsQ[obj]]], Return[driveFail["not stored"]]];
   driveShareFolders[{driveRoot <> "/inbox", driveRoot <> "/inbox/" <> a["id"], dir}];
   <|"ok" -> True, "stored" -> path, "address" -> First[obj], "bytes" -> Length[data], "sha256" -> sha|>];
-driveHandle[a_Association] := Switch[a["mode"], "ping", <|"ok" -> True, "service" -> "DriveKernel", "version" -> driveVersion|>, "put", drivePut[a], _, driveFail["unknown mode"]];
-driveKernel = APIFunction[{"mode" -> "String", "id" -> "String" -> "", "key" -> "String" -> "", "name" -> "String" -> "", "sha256" -> "String" -> "", "data" -> "String" -> ""}, driveHandle[#] &, "JSON"];
-ffDriveKernelSave[] := Module[{base = "AI/freeform/ff/drivekernel/", names = {"driveAccountQ", "driveCustomers", "driveIdQ", "driveKeyQ", "driveSafeName", "driveStamp", "driveFail", "driveShareFolders", "driveShareAll", "drivePut", "driveHandle"}},
+driveQuotes = {"\"", "'", "`", "\:2018", "\:2019", "\:201a", "\:201b", "\:201c", "\:201d", "\:201e", "\:201f", "\:2032", "\:2033", "\:00ab", "\:00bb", "\:2039", "\:203a", "\:ff02", "\:ff07"};
+driveClean[k_String] := StringDelete[k, WhitespaceCharacter | Alternatives @@ driveQuotes];
+driveClean[_] := "";
+driveAdmins[] := Replace[Quiet[CloudGet[CloudObject[driveRoot <> "/admins"]]], Except[_Association] -> <||>];
+driveAdminOK[key_] := Module[{k = driveClean[key]}, If[StringLength[k] < 16, Return[None, Module]];
+  Replace[SelectFirst[KeyValueMap[Append[#2, "name" -> #1] &, driveAdmins[]], TrueQ[Quiet[VerifyDerivedKey[#["dk"], k]]] &, None], Except[_Association] -> None]];
+driveInScope[adm_Association, id_String] := adm["role"] === "superadmin" || StringStartsQ[id, adm["prefix"] <> "-"];
+driveNewKey[] := StringJoin[IntegerString[Normal[GenerateSymmetricKey[]["Key"]], 16, 2]];
+driveAdminList[adm_Association] := <|"ok" -> True, "admin" -> adm["name"], "role" -> adm["role"], "prefix" -> Replace[adm["prefix"], None -> ""],
+   "drives" -> SortBy[Select[KeyValueMap[<|"id" -> #1, "active" -> TrueQ[#2["active"]], "added" -> #2["added"]|> &, driveCustomers[]], driveInScope[adm, #["id"]] &], #["id"] &]|>;
+driveAdminNew[adm_Association, name_] := Module[{n = ToLowerCase[driveClean[Replace[name, Except[_String] -> ""]]], id, c, key},
+  id = If[adm["role"] === "superadmin", n, adm["prefix"] <> "-" <> StringDelete[n, StartOfString ~~ adm["prefix"] <> "-"]];
+  If[n === "" || !driveIdQ[id], Return[driveFail["a name is letters a to z, digits and -, up to 40 characters in all"], Module]];
+  If[!driveInScope[adm, id], Return[driveFail["not one of your drives"], Module]];
+  c = driveCustomers[]; If[KeyExistsQ[c, id], Return[driveFail[id <> " exists already"], Module]];
+  key = driveNewKey[];
+  c[id] = <|"sha256" -> Hash[key, "SHA256", "HexString"], "active" -> True, "added" -> DateString[TimeZoneConvert[Now, 0], "ISODateTime"], "by" -> adm["name"]|>;
+  CloudPut[c, CloudObject[driveRoot <> "/customers"]];
+  <|"ok" -> True, "id" -> id, "key" -> key|>];
+driveAdminSet[adm_Association, id_, flag : True | False] := Module[{c = driveCustomers[]},
+  If[!StringQ[id] || !KeyExistsQ[c, id], Return[driveFail["no such drive"], Module]];
+  If[!driveInScope[adm, id], Return[driveFail["not one of your drives"], Module]];
+  c[id, "active"] = flag; CloudPut[c, CloudObject[driveRoot <> "/customers"]];
+  <|"ok" -> True, "id" -> id, "active" -> flag|>];
+driveAdminHandle[a_Association] := Module[{adm = driveAdminOK[a["admin"]]},
+  If[!AssociationQ[adm], Return[driveFail["refused"], Module]];
+  Switch[a["mode"], "admin_list", driveAdminList[adm], "admin_new", driveAdminNew[adm, a["name"]],
+   "admin_stop", driveAdminSet[adm, a["id"], False], "admin_start", driveAdminSet[adm, a["id"], True], _, driveFail["unknown mode"]]];
+driveHandle[a_Association] := Switch[a["mode"], "ping", <|"ok" -> True, "service" -> "DriveKernel", "version" -> driveVersion|>, "put", drivePut[a],
+  "admin_list" | "admin_new" | "admin_stop" | "admin_start", driveAdminHandle[a], _, driveFail["unknown mode"]];
+driveKernel = APIFunction[{"mode" -> "String", "id" -> "String" -> "", "key" -> "String" -> "", "name" -> "String" -> "", "sha256" -> "String" -> "", "data" -> "String" -> "", "admin" -> "String" -> ""}, driveHandle[#] &, "JSON"];
+(* the owner only, signed in to ccn: who may issue drives. Keys never stored in the clear. *)
+driveAdminAdd[name_String, key_String, role : ("superadmin" | "admin"), prefix_ : None] := Module[{k = driveClean[key], a},
+  Which[!driveAccountQ[], "Refused: sign in to ccn first.",
+   StringLength[k] < 16, "Refused: an admin key needs at least 16 characters.",
+   role === "admin" && !driveIdQ[prefix], "Refused: an organisation's admin needs its prefix, e.g. sfx-ray.",
+   True, a = driveAdmins[]; a[name] = <|"role" -> role, "prefix" -> If[role === "admin", prefix, None], "dk" -> GenerateDerivedKey[k], "added" -> DateString[TimeZoneConvert[Now, 0], "ISODateTime"]|>;
+   CloudPut[a, CloudObject[driveRoot <> "/admins"], Permissions -> "Private"]; {name, role, Replace[prefix, None -> ""]}]];
+driveAdminRemove[name_String] := Module[{a = driveAdmins[]}, If[!KeyExistsQ[a, name], "Refused: no admin " <> name <> ".", CloudPut[KeyDrop[a, name], CloudObject[driveRoot <> "/admins"], Permissions -> "Private"]; name]];
+driveAdminNames[] := KeyValueMap[{#1, #2["role"], Replace[#2["prefix"], None -> ""], #2["added"]} &, driveAdmins[]];
+ffDriveKernelSave[] := Module[{base = "AI/freeform/ff/drivekernel/", names = {"driveAccountQ", "driveCustomers", "driveIdQ", "driveKeyQ", "driveSafeName", "driveStamp", "driveFail", "driveShareFolders", "driveShareAll", "drivePut", "driveClean", "driveAdmins", "driveAdminOK", "driveInScope", "driveNewKey", "driveAdminList", "driveAdminNew", "driveAdminSet", "driveAdminHandle", "driveHandle"}},
   If[!driveAccountQ[], Return["Refused: sign in to ccn first (the address must begin https://www.wolframcloud.com/obj/ccn/)."]];
   Scan[CloudSave[Evaluate[Symbol[#]], CloudObject[base <> #]] &, names];
-  CloudSave[{driveVersion, driveRoot, driveMaxBytes, driveAccountQ, driveCustomers, driveIdQ, driveKeyQ, driveSafeName, driveStamp, driveFail, driveShareFolders, driveShareAll, drivePut, driveHandle}, CloudObject[base <> "DriveKernelBundle"]];
+  CloudSave[{driveVersion, driveRoot, driveMaxBytes, driveQuotes, driveAccountQ, driveCustomers, driveIdQ, driveKeyQ, driveSafeName, driveStamp, driveFail, driveShareFolders, driveShareAll, drivePut, driveClean, driveAdmins, driveAdminOK, driveInScope, driveNewKey, driveAdminList, driveAdminNew, driveAdminSet, driveAdminHandle, driveHandle, driveAdminAdd, driveAdminRemove, driveAdminNames}, CloudObject[base <> "DriveKernelBundle"]];
   {First[CloudObject[base <> "DriveKernelBundle"]], First[CloudDeploy[driveKernel, CloudObject["DriveKernel"], Permissions -> "Public"]], driveShareAll[]}];
 ffDriveKernelSave[]
 ```
@@ -109,4 +155,4 @@ CopyFile[CloudObject["https://www.wolframcloud.com/obj/ccn/Drive/inbox/sfx-ray/<
 4.3. The storage allowance of `ccn` (a Basic account).
 
 ---
-© Computational Classnotes · CC BY-NC-SA 4.0
+© Computational Classnotes · All rights reserved. No copying or cloning without written permission. The code keeps its own licence (CC BY-NC-SA 4.0).
