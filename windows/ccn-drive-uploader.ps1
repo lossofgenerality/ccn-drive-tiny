@@ -24,6 +24,19 @@ function Write-Log([string]$m) {
   Add-Content -LiteralPath $Log -Value ("{0}  {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m) -Encoding UTF8
 }
 
+# multipart/form-data: the CCN Cloud drops url-encoded bodies above about 2 MB (found 11 December 2026);
+# multipart carries 14 MB and more. Built by hand: Windows PowerShell 5.1 has no -Form.
+function Send-Form([string]$url, $fields) {
+  $b = 'ccndrive' + [guid]::NewGuid().ToString('N')
+  $sb = New-Object Text.StringBuilder
+  foreach ($k in $fields.Keys) {
+    [void]$sb.Append("--$b`r`nContent-Disposition: form-data; name=`"$k`"`r`n`r`n").Append([string]$fields[$k]).Append("`r`n")
+  }
+  [void]$sb.Append("--$b--`r`n")
+  $payload = [Text.Encoding]::UTF8.GetBytes($sb.ToString())
+  Invoke-RestMethod -Uri $url -Method Post -ContentType "multipart/form-data; boundary=$b" -Body $payload -TimeoutSec 180
+}
+
 # one uploader at a time
 $mutex = New-Object System.Threading.Mutex($false, 'Local\CCNDriveTiny')
 if (-not $mutex.WaitOne(0)) { exit 0 }
@@ -77,9 +90,9 @@ function Invoke-Pass {
     try {
       $bytes = [IO.File]::ReadAllBytes($f.FullName)
       $sha = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-      $body = @{ mode = 'put'; id = $Cfg.id; key = $Cfg.key; name = ($rel.Replace($Sep, '/'));
+      $fields = [ordered]@{ mode = 'put'; id = $Cfg.id; key = $Cfg.key; name = ($rel.Replace($Sep, '/'));
                  sha256 = $sha; data = [Convert]::ToBase64String($bytes) }
-      $r = Invoke-RestMethod -Uri $Cfg.url -Method Post -Body $body -TimeoutSec 180
+      $r = Send-Form $Cfg.url $fields
       if ($r.ok -eq $true) {
         Move-Item -LiteralPath $f.FullName -Destination (Get-Destination 'Uploaded' $rel)
         Write-Log ("uploaded: $rel" + $(if ($r.address) { " -> $($r.address)" } else { "" }))

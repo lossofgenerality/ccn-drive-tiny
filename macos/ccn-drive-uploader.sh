@@ -58,13 +58,15 @@ destination() {   # $1 folder, $2 relative path
 upload() {   # $1 full path, $2 relative path; prints the reply
   local sha
   sha=$(sha256_of "$1")
+  # multipart/form-data: the CCN Cloud drops url-encoded bodies above about 2 MB (found 11 December 2026);
+  # multipart carries 14 MB and more. --form-string sends names as they are (no @ or < meaning).
   b64_of "$1" | curl -sS --max-time 180 -X POST "$DRIVE_URL" \
-    --data-urlencode "mode=put" \
-    --data-urlencode "id=$DRIVE_ID" \
-    --data-urlencode "key@$KEYFILE" \
-    --data-urlencode "name=$2" \
-    --data-urlencode "sha256=$sha" \
-    --data-urlencode "data@-"
+    --form-string "mode=put" \
+    --form-string "id=$DRIVE_ID" \
+    -F "key=<$KEYFILE" \
+    --form-string "name=$2" \
+    --form-string "sha256=$sha" \
+    -F "data=<-"
 }
 
 one_pass() {
