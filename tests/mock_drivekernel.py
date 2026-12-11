@@ -27,10 +27,22 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         n = int(self.headers.get("Content-Length", 0))
-        form = {k: v[0] for k, v in urllib.parse.parse_qs(self.rfile.read(n).decode(), keep_blank_values=True).items()}
+        raw = self.rfile.read(n)
+        ctype = self.headers.get("Content-Type", "")
+        if ctype.startswith("multipart/form-data"):
+            import email.parser, email.policy
+            msg = email.parser.BytesParser(policy=email.policy.HTTP).parsebytes(b"Content-Type: " + ctype.encode() + b"\r\n\r\n" + raw)
+            form = {part.get_param("name", header="content-disposition"): part.get_payload(decode=True).decode("utf-8") for part in msg.iter_parts()}
+        elif n > 2_000_000:
+            # like the Wolfram Cloud (found 11 December 2026): a url-encoded body this large arrives without its fields
+            form = {}
+        else:
+            form = {k: v[0] for k, v in urllib.parse.parse_qs(raw.decode(), keep_blank_values=True).items()}
         mode = form.get("mode")
         if mode == "ping":
             return self.reply({"ok": True, "service": "DriveKernel", "version": "mock"})
+        if mode is None:
+            return self.reply({"Success": False, "Failure": "The API could not be evaluated because there is no input for fields: \"mode\"."})
         if mode != "put":
             return self.reply({"ok": False, "error": "unknown mode"})
         cid, key = form.get("id", ""), form.get("key", "")
