@@ -41,6 +41,7 @@
 4.3. **One ID and one key per customer,** made by the owner (`driveAddCustomer`); the key is shown once and only its SHA-256 is kept. A customer can be stopped at once (`driveSetActive[id, False]`).
 4.4. **Where files land:** `ccn/Drive/inbox/<id>/<UTC time>-<4 hex>/<name>`, private; the files and their folders readable only by the group `ccn2-insiders` (from 1.0a2), so CCN lists and reads them from `ccn2` and nobody else can. The uploader's log gives each file's address.
 4.6. **The keys page** (1.0a3): https://lossofgenerality.github.io/ccn-drive-tiny/keys/ makes, lists, stops and starts drives with an admin's own key, with no notebook. A superadmin acts on every drive; an organisation's admin only on drives `<prefix>-…`. Admin keys are kept in the private `Drive/admins` as scrypt derived keys; who may issue is set once with `kernel/ccn_drive_admins.nb`.
+4.7. **Same name, new key** (1.0a4, 14 December 2026): a stopped drive can be made again under its own name on the keys page. It gets a new key, the old key is refused from then on, and its files stay. An active drive must be stopped first.
 4.5. **The kernel has no way to list, read, replace or delete** files; a stolen key can only add files to that customer's inbox, and is stopped by `driveSetActive`.
 
 ## 5. Tests

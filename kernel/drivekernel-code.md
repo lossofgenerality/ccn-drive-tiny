@@ -9,11 +9,12 @@
 1.1. **Mode line:** `mode = ccn`. Sign in to `ccn`, open a **fresh** notebook, paste the cell, evaluate it (the last line releases), quit the kernel, sign back in to `ccn2`.
 1.2. **The account guard:** the release refuses unless the account resolves to `https://www.wolframcloud.com/obj/ccn/`.
 1.3. **1.0a3 (10 December 2026):** adds the admin modes used by the web page https://lossofgenerality.github.io/ccn-drive-tiny/keys/ (make, list, stop and start drives with an admin's own key; no notebook). Who may issue drives is set once with `kernel/ccn_drive_admins.nb`.
+1.3a. **1.0a4 (14 December 2026):** a stopped drive can be made again under the same name, with a new key; the old key is refused from then on, and the drive's files stay. An active drive must be stopped first.
 1.4. **It writes:** the functions under `AI/freeform/ff/drivekernel/`, the bundle `AI/freeform/ff/drivekernel/DriveKernelBundle` (private), and the public API `DriveKernel`.
 
 ```wolfram
 (*1*)
-(* id: db62316a-6839-4f0a-9cfa-a40db989e370 · ff_drivekernel · cell 1 of 1 · updated 2026-12-10 18:40 UTC *)
+(* id: db62316a-6839-4f0a-9cfa-a40db989e370 · ff_drivekernel · cell 1 of 1 · updated 2026-12-14 18:55 UTC *)
 (* DriveKernel: the CCN Cloud kernel of CCN Drive Tiny, in account ccn (outside).
    © Computational Classnotes · All rights reserved. No copying or cloning without written permission. (The code keeps its own licence, CC BY-NC-SA 4.0.)
    By Dara O Shayda and Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory
@@ -32,8 +33,12 @@
      ID begins with its prefix and "-" (e.g. sfx-ray-), and gives only the rest of the name. Admin keys are
      kept in the private object Drive/admins as scrypt derived keys (GenerateDerivedKey), never in the clear;
      added by the owner with driveAdminAdd[name, key, "superadmin"] or driveAdminAdd[name, key, "admin", prefix].
+   1.0a4 (14 December 2026): a stopped drive can be made again under the same name (owner, 14 December
+     2026, 18:43): admin_new on a stopped drive gives it a new key, which replaces the old one (the old key
+     is refused from then on), and starts it again; its files and folder stay. An active drive is refused:
+     "press Stop first". admin_list shows when a drive was last renewed.
    No mode lists, reads, replaces or deletes a file. Keys are never stored, only their SHA-256. *)
-driveVersion = "1.0a3";
+driveVersion = "1.0a4";
 driveRoot = "Drive";
 driveMaxBytes = 10485760;
 driveAccountQ[] := StringStartsQ[First[CloudObject["DriveKernel"]], "https://www.wolframcloud.com/obj/ccn/"];
@@ -69,16 +74,18 @@ driveAdminOK[key_] := Module[{k = driveClean[key]}, If[StringLength[k] < 16, Ret
 driveInScope[adm_Association, id_String] := adm["role"] === "superadmin" || StringStartsQ[id, adm["prefix"] <> "-"];
 driveNewKey[] := StringJoin[IntegerString[Normal[GenerateSymmetricKey[]["Key"]], 16, 2]];
 driveAdminList[adm_Association] := <|"ok" -> True, "admin" -> adm["name"], "role" -> adm["role"], "prefix" -> Replace[adm["prefix"], None -> ""],
-   "drives" -> SortBy[Select[KeyValueMap[<|"id" -> #1, "active" -> TrueQ[#2["active"]], "added" -> #2["added"]|> &, driveCustomers[]], driveInScope[adm, #["id"]] &], #["id"] &]|>;
+   "drives" -> SortBy[Select[KeyValueMap[<|"id" -> #1, "active" -> TrueQ[#2["active"]], "added" -> #2["added"], "renewed" -> Lookup[#2, "renewed", ""]|> &, driveCustomers[]], driveInScope[adm, #["id"]] &], #["id"] &]|>;
 driveAdminNew[adm_Association, name_] := Module[{n = ToLowerCase[driveClean[Replace[name, Except[_String] -> ""]]], id, c, key},
   id = If[adm["role"] === "superadmin", n, adm["prefix"] <> "-" <> StringDelete[n, StartOfString ~~ adm["prefix"] <> "-"]];
   If[n === "" || !driveIdQ[id], Return[driveFail["a name is letters a to z, digits and -, up to 40 characters in all"], Module]];
   If[!driveInScope[adm, id], Return[driveFail["not one of your drives"], Module]];
-  c = driveCustomers[]; If[KeyExistsQ[c, id], Return[driveFail[id <> " exists already"], Module]];
+  c = driveCustomers[]; If[KeyExistsQ[c, id] && TrueQ[c[id]["active"]], Return[driveFail[id <> " is active: press Stop first, then make it again"], Module]];
   key = driveNewKey[];
-  c[id] = <|"sha256" -> Hash[key, "SHA256", "HexString"], "active" -> True, "added" -> DateString[TimeZoneConvert[Now, 0], "ISODateTime"], "by" -> adm["name"]|>;
+  c[id] = If[KeyExistsQ[c, id],
+    Join[c[id], <|"sha256" -> Hash[key, "SHA256", "HexString"], "active" -> True, "renewed" -> DateString[TimeZoneConvert[Now, 0], "ISODateTime"], "renewedBy" -> adm["name"]|>],
+    <|"sha256" -> Hash[key, "SHA256", "HexString"], "active" -> True, "added" -> DateString[TimeZoneConvert[Now, 0], "ISODateTime"], "by" -> adm["name"]|>];
   CloudPut[c, CloudObject[driveRoot <> "/customers"]];
-  <|"ok" -> True, "id" -> id, "key" -> key|>];
+  <|"ok" -> True, "id" -> id, "key" -> key, "renewed" -> KeyExistsQ[c[id], "renewed"]|>];
 driveAdminSet[adm_Association, id_, flag : True | False] := Module[{c = driveCustomers[]},
   If[!StringQ[id] || !KeyExistsQ[c, id], Return[driveFail["no such drive"], Module]];
   If[!driveInScope[adm, id], Return[driveFail["not one of your drives"], Module]];

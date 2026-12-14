@@ -34,7 +34,7 @@
 <body>
 <div class="mark"><img src="../ccn-brand-stacked.png" alt="Computational Classnotes"></div>
 <h1>CCN Drive keys</h1>
-<p class="sub">Make, list and stop CCN Drives with your own admin key. Last updated 10 December 2026, 18:45 (Dublin time).</p>
+<p class="sub">Make, list and stop CCN Drives with your own admin key. Last updated 14 December 2026, 19:00 (Dublin time).</p>
 
 <section id="signin">
   <h2>1. Your admin key</h2>
@@ -74,7 +74,8 @@
     <li>Type your admin key and press Open. Your drives are listed.</li>
     <li>For each computer, type a short name (for example <code>ceo-laptop</code>) and press Make the drive. Copy the drive ID and its key; the key is shown once.</li>
     <li>Give the person installing CCN Drive the ID and the key. They paste them into the installer.</li>
-    <li>If a computer is lost or a key has leaked, press Stop beside its drive. Start lets it in again.</li>
+    <li>If a computer is lost or a key has leaked, press Stop beside its drive. Start lets it in again with the same key.</li>
+    <li>To give a drive a new key under the same name, press Stop beside it, then type its name and press Make the drive. The old key no longer works; the drive's files stay. Install again on that computer with the new key.</li>
     <li>Close the page when you finish. Your admin key is not kept on this computer.</li>
   </ol>
 </section>
@@ -117,7 +118,7 @@ function show(drives) {
   for (const d of drives) {
     const tr = document.createElement('tr');
     const td = (t, c) => { const x = document.createElement('td'); x.textContent = t; if (c) x.className = c; tr.appendChild(x); return x; };
-    td(d.id); td(d.active ? 'working' : 'stopped', d.active ? 'st-on' : 'st-off'); td((d.added || '').slice(0, 10));
+    td(d.id); td(d.active ? 'working' : 'stopped', d.active ? 'st-on' : 'st-off'); td((d.added || '').slice(0, 10) + (d.renewed ? ' (new key ' + d.renewed.slice(0, 10) + ')' : ''));
     const b = document.createElement('button'); b.className = 'small ' + (d.active ? 'stop' : 'plain'); b.textContent = d.active ? 'Stop' : 'Start';
     b.onclick = () => flip(d, b); td('').appendChild(b); tb.appendChild(tr);
   }
@@ -137,7 +138,7 @@ async function make() {
   try { const j = await call({ mode: 'admin_new', admin: ADMIN, name });
     if (!j.ok) throw new Error(human(j.error));
     $('#nid').textContent = j.id; $('#nkey').textContent = j.key; $('#newBox').hidden = false; $('#dname').value = '';
-    say($('#mst'), 'ok', `${j.id} is made.`); await refresh();
+    say($('#mst'), 'ok', j.renewed ? `${j.id} has a new key; its old key no longer works.` : `${j.id} is made.`); await refresh();
   } catch (e) { say($('#mst'), 'bad', e.message); }
   $('#mk').disabled = false;
 }
@@ -157,8 +158,9 @@ function mock(p) {
   if (p.mode === 'admin_list') return list();
   if (p.mode === 'admin_new') { const id = adm.role === 'superadmin' ? p.name : adm.prefix + '-' + p.name.replace(new RegExp('^' + adm.prefix + '-'), '');
     if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(id)) return { ok: false, error: 'a name is letters a to z, digits and -, up to 40 characters in all' };
-    if (M.drives[id]) return { ok: false, error: id + ' exists already' };
-    M.drives[id] = { active: true, added: new Date().toISOString() }; return { ok: true, id, key: [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join('') }; }
+    if (M.drives[id] && M.drives[id].active) return { ok: false, error: id + ' is active: press Stop first, then make it again' };
+    const renewed = !!M.drives[id];
+    M.drives[id] = renewed ? { ...M.drives[id], active: true, renewed: new Date().toISOString() } : { active: true, added: new Date().toISOString() }; return { ok: true, id, renewed, key: [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join('') }; }
   if (p.mode === 'admin_stop' || p.mode === 'admin_start') { if (!M.drives[p.id]) return { ok: false, error: 'no such drive' }; if (!mine(p.id)) return { ok: false, error: 'not one of your drives' };
     M.drives[p.id].active = p.mode === 'admin_start'; return { ok: true, id: p.id, active: M.drives[p.id].active }; }
   return { ok: false, error: 'unknown mode' };
