@@ -7,7 +7,6 @@
 | Document | Read | Markdown | PDF |
 |---|---|---|---|
 | **Manual pages**, one per function, script, web call and file (Unix style) | [open](man/html/index.html) | [index.md](man/index.md) | [all in one](ccn-drive-tiny-manual.pdf) |
-| Customer installation guide (Mac and Windows) | [open](customer-installation-guide.html) | [.md](customer-installation-guide.md) | [.pdf](customer-installation-guide.pdf) |
 | Functional specification | [open](functional-specification.html) | [.md](functional-specification.md) | [.pdf](functional-specification.pdf) |
 | Implementation specification | [open](implementation-specification.html) | [.md](implementation-specification.md) | [.pdf](implementation-specification.pdf) |
 | System requirements and limitations | [open](system-requirements-and-limitations.html) | [.md](system-requirements-and-limitations.md) | [.pdf](system-requirements-and-limitations.pdf) |

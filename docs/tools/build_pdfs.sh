@@ -16,7 +16,6 @@ pdf functional-specification.md functional-specification.pdf "CCN Drive Tiny: fu
 pdf implementation-specification.md implementation-specification.pdf "CCN Drive Tiny: implementation specification" .
 pdf system-requirements-and-limitations.md system-requirements-and-limitations.pdf "CCN Drive Tiny: system requirements and limitations" .
 pdf wolfram-and-notebooks.md wolfram-and-notebooks.pdf "CCN Drive Tiny: the Wolfram side and the notebooks" .
-pdf customer-installation-guide.md customer-installation-guide.pdf "CCN Drive: installation and use" .
 
 # web pages of the documents, for GitHub Pages (self-contained)
 web() { pandoc -f markdown+hard_line_breaks-yaml_metadata_block-multiline_tables-simple_tables "$1" -s --embed-resources \
@@ -26,7 +25,6 @@ web functional-specification.md "CCN Drive Tiny: functional specification"
 web implementation-specification.md "CCN Drive Tiny: implementation specification"
 web system-requirements-and-limitations.md "CCN Drive Tiny: system requirements and limitations"
 web wolfram-and-notebooks.md "CCN Drive Tiny: the Wolfram side and the notebooks"
-web customer-installation-guide.md "CCN Drive: installation and use"
 
 # manual: one PDF per page (links between pages), and all pages in one PDF (links inside it)
 MCSS="$DOCS/tools/man.css"

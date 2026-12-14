@@ -6,7 +6,6 @@
 
 | Document | For | Files |
 |---|---|---|
-| **Customer installation guide** (Mac and Windows) | customers | `customer-installation-guide.md`, `.pdf` |
 | **Functional specification** | CCN | `functional-specification.md`, `.pdf` |
 | **Implementation specification** (with diagrams) | CCN | `implementation-specification.md`, `.pdf` |
 | **Manual**, one page per function, script, web call and file | CCN | **`man/html/*.html` (one HTML page each, Unix style; start at `man/html/index.html`)**, `man/*.md`, `man/pdf/*.pdf`, `man/roff/` (for the `man` command); all in one: `ccn-drive-tiny-manual.pdf` |
