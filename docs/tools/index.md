@@ -14,7 +14,7 @@
 | The Wolfram side and the notebooks | [open](wolfram-and-notebooks.html) | [.md](wolfram-and-notebooks.md) | [.pdf](wolfram-and-notebooks.pdf) |
 | Runbook: the complete process | [open](ccn-drive-tiny-runbook.html) | [.md](ccn-drive-tiny-runbook.md) | [.pdf](ccn-drive-tiny-runbook.pdf) |
 
-**Download for Windows:** [ccn-drive-windows.zip](download/ccn-drive-windows.zip) (the installer and the customer guide; no keys; SHA-256 `8d5a94ba6da2350b4bfc8bfefeffe07e1e1e48b94db747b73ef09ec48028f027`). For a Mac, the `macos` folder of the repository.
+**Download for Windows:** [ccn-drive-windows.zip](download/ccn-drive-windows.zip) (the installer only; no keys; SHA-256 `fbf31e83ffaa223654111c2e87252a71616c3ef1a55ed689749b109bde1f586e`). For a Mac, the `macos` folder of the repository.
 
 Source: [GitHub ccn-drive-tiny](https://github.com/lossofgenerality/ccn-drive-tiny).
 
