@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>CCN Drive keys</title>
+<title>CCN keys</title>
 <style>
   :root { --o:#fa8f2b; --ink:#1f2937; --mute:#6b7280; --line:#e5e7eb; --ok:#15803d; --bad:#b91c1c; }
   * { box-sizing:border-box }
@@ -28,25 +28,67 @@
   td.st-on { color:var(--ok) } td.st-off { color:var(--bad) }
   ol { padding-left:1.4em } ol li { margin:.25em 0 }
   .foot { color:var(--mute); font-size:.85em; margin-top:2em; border-top:1px solid var(--line); padding-top:.6em }
+  .svc { display:grid; grid-template-columns:repeat(auto-fit,minmax(15em,1fr)); gap:.6em; margin:.6em 0 }
+  .svc fieldset { border:1px solid var(--line); border-radius:8px; padding:.5em .7em; margin:0 } .svc legend { font-weight:600; padding:0 .3em }
+  .svc label { font-weight:400; margin:.2em 0; display:flex; gap:.4em; align-items:center } .svc input[type=text] { padding:.3em .5em; width:9em }
+  select { font:inherit; padding:.45em .5em; border:1px solid #cbd5e1; border-radius:7px; background:#fff }
+  .res li.ok { color:var(--ok) } .res li.bad { color:var(--bad) }
+  td.c { color:var(--mute); font-size:.9em }
   [hidden] { display:none !important }
 </style>
 </head>
 <body>
 <div class="mark"><img src="../ccn-brand-stacked.png" alt="Computational Classnotes"></div>
-<h1>CCN Drive keys</h1>
-<p class="sub">Make, list and stop CCN Drives with your own admin key. Last updated 14 December 2026, 19:00 (Dublin time).</p>
+<h1>CCN keys</h1>
+<p class="sub">One page for every key: the people who may use the services, and CCN Drives. Last updated 15 December 2026, 07:00 (Dublin time).</p>
 
 <section id="signin">
-  <h2>1. Your admin key</h2>
+  <h2>1. Your key</h2>
   <div class="row">
-    <div><label for="akey">Admin key</label><input id="akey" type="password" autocomplete="off" spellcheck="false" placeholder="for example SFX-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"></div>
+    <div><label for="akey">Your key</label><input id="akey" type="password" autocomplete="off" spellcheck="false" placeholder="for example SFX-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"></div>
     <div style="flex:0 0 auto"><button id="go">Open</button></div>
   </div>
   <p class="st" id="sst"></p>
 </section>
 
+<section id="people" hidden>
+  <h2>2. People</h2>
+  <p class="sub" style="margin:0 0 .6em">One key per person, for every service ticked. Only a superadmin sees this part.</p>
+  <table><thead><tr><th>Name</th><th>Terminal</th><th>CCN Camera</th><th>CCN Drive</th><th>Locked pages</th><th></th></tr></thead><tbody id="prows"></tbody></table>
+  <p class="st" id="pst"></p>
+  <h2 style="margin-top:1.2em">Add a person, or give one a new key</h2>
+  <div class="row">
+    <div><label for="pname">Name</label><input id="pname" type="text" autocomplete="off" spellcheck="false" placeholder="for example Gareth"></div>
+    <div style="flex:0 0 auto"><label for="pfx2">Key begins</label><select id="pfx2"><option>SFX</option><option>CCN</option></select></div>
+  </div>
+  <div class="svc">
+    <fieldset><legend><label><input type="checkbox" id="sT" checked> Terminal</label></legend>
+      <label><input type="checkbox" data-role="admin" checked> admin</label><label><input type="checkbox" data-role="orders"> orders</label>
+      <label><input type="checkbox" data-role="worker"> worker</label><label><input type="checkbox" data-role="author"> author</label>
+      <label><input type="checkbox" data-role="manager"> manager</label><label><input type="checkbox" data-role="superadmin"> superadmin</label></fieldset>
+    <fieldset><legend><label><input type="checkbox" id="sC" checked> CCN Camera</label></legend>
+      <label><input type="radio" name="cR" value="admin" checked> admin of account <input type="text" id="cCust" value="sfx-ray" spellcheck="false"></label>
+      <label><input type="radio" name="cR" value="superadmin"> superadmin</label></fieldset>
+    <fieldset><legend><label><input type="checkbox" id="sD" checked> CCN Drive</label></legend>
+      <label><input type="radio" name="dR" value="admin" checked> admin of drives <input type="text" id="dPfx" value="sfx-ray" spellcheck="false"></label>
+      <label><input type="radio" name="dR" value="superadmin"> superadmin</label></fieldset>
+    <fieldset><legend><label><input type="checkbox" id="sL" checked> Locked pages</label></legend>
+      <label>SFX Ray's pages <input type="text" id="lOrg" value="sfx-ray" spellcheck="false"></label></fieldset>
+  </div>
+  <p class="sub" style="margin:.2em 0 .6em">A service left unticked takes the person off it. Saving always gives the person a new key, the same in every service ticked.</p>
+  <button id="psave">Save, with a new key</button>
+  <ol class="res" id="pres"></ol>
+  <div class="new" id="pkeyBox" hidden>
+    <div><b>Name</b></div><div class="v" id="pkName"></div>
+    <div><b>Key</b> <button class="plain small" data-copy="pkey">Copy</button></div>
+    <div class="v" id="pkey"></div>
+    <p class="warn">The key is shown only now. Give it to the person privately, never by email or chat; then press Done.</p>
+    <button id="pdone" class="plain">Done</button>
+  </div>
+</section>
+
 <section id="make" hidden>
-  <h2>2. A new drive</h2>
+  <h2>3. A new drive</h2>
   <div class="row">
     <div><label for="dname">Name of the computer <span id="pfx" style="font-weight:400;color:var(--mute)"></span></label><input id="dname" type="text" autocomplete="off" spellcheck="false" placeholder="for example ceo-laptop"></div>
     <div style="flex:0 0 auto"><button id="mk">Make the drive</button></div>
@@ -63,7 +105,7 @@
 </section>
 
 <section id="list" hidden>
-  <h2>3. Your drives</h2>
+  <h2>4. Your drives</h2>
   <table><thead><tr><th>Drive</th><th>State</th><th>Made</th><th></th></tr></thead><tbody id="rows"></tbody></table>
   <p class="st" id="lst"></p>
 </section>
@@ -71,20 +113,26 @@
 <section>
   <h2>How to use this page</h2>
   <ol>
-    <li>Type your admin key and press Open. Your drives are listed.</li>
+    <li>Type your key and press Open. A superadmin sees the people (2); every admin sees their drives (3, 4).</li>
+    <li><b>People.</b> To add a person, type the name, tick their services and press Save. To give someone a new key (a key lost or seen), press New key beside them, check the ticks and press Save: the old key stops working everywhere at once. Remove takes the person off every service.</li>
     <li>For each computer, type a short name (for example <code>ceo-laptop</code>) and press Make the drive. Copy the drive ID and its key; the key is shown once.</li>
     <li>Give the person installing CCN Drive the ID and the key. They paste them into the installer.</li>
     <li>If a computer is lost or a key has leaked, press Stop beside its drive. Start lets it in again with the same key.</li>
     <li>To give a drive a new key under the same name, press Stop beside it, then type its name and press Make the drive. The old key no longer works; the drive's files stay. Install again on that computer with the new key.</li>
-    <li>Close the page when you finish. Your admin key is not kept on this computer.</li>
+    <li>Close the page when you finish. Your key is not kept on this computer.</li>
   </ol>
 </section>
 
 <p class="foot">© Computational Classnotes · All rights reserved. No copying or cloning without written permission.</p>
 
 <script>
-/* CCN Drive keys: talks only to DriveKernel (account ccn). The admin key stays in this page's memory, never stored. */
+/* CCN keys. The key typed stays in this page's memory only, never stored. Talks to CCN's cloud servers:
+   DriveKernel (account ccn) for drives and their admins; TerminalKernel and EyeWitnessKernel (account ccn2) for people.
+   The locked pages' key ring is changed here in the browser: the page key is opened with your own key and sealed
+   for the person's new key (PBKDF2-SHA-256, AES-GCM), so no key and no page key ever reaches the Cloud. */
 const KERNEL = 'https://www.wolframcloud.com/obj/ccn/DriveKernel';
+const TERMINAL = 'https://www.wolframcloud.com/obj/ccn2/TerminalKernel';
+const CAMERA = 'https://www.wolframcloud.com/obj/ccn2/EyeWitnessKernel';
 const MOCK = /[?&]mock=1/.test(location.search);
 const $ = s => document.querySelector(s);
 const QUOTES = /[\s"'`‘’‚‛“”„‟′″«»‹›＂＇]/g;           // the house standard: every space and quote mark dropped
@@ -109,6 +157,7 @@ async function open_() {
     WHO = j; say($('#sst'), 'ok', `Open for ${j.admin}${j.prefix ? ' (drives ' + j.prefix + '-…)' : ' (every drive)'}.`);
     $('#pfx').textContent = j.prefix ? `(the ID will be ${j.prefix}-name)` : '(the full ID)';
     $('#make').hidden = $('#list').hidden = false; show(j.drives);
+    if (j.role === 'superadmin') { $('#people').hidden = false; loadPeople(); }
   } catch (e) { ADMIN = ''; say($('#sst'), 'bad', e.message); }
   $('#go').disabled = false;
 }
@@ -148,6 +197,143 @@ $('#done').onclick = () => { $('#nkey').textContent = ''; $('#nid').textContent 
 document.addEventListener('click', e => { const id = e.target.dataset && e.target.dataset.copy; if (!id) return;
   navigator.clipboard.writeText($('#' + id).textContent).then(() => { e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy', 1500); }); });
 
+/* ---------- people: one key per person, in every service ticked ---------- */
+const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
+const u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b)));
+async function term(body) {
+  if (MOCK) return mockTerm(body);
+  const r = await fetch(TERMINAL, { method: 'POST', body: new URLSearchParams({ payload_b64: b64e(JSON.stringify(body)) }) });
+  return JSON.parse(b64d((await r.json()).reply_b64));
+}
+async function cam(mode, payload) {
+  if (MOCK) return mockCam(mode, payload);
+  const r = await fetch(CAMERA, { method: 'POST', body: new URLSearchParams({ mode, key: ADMIN, payload_b64: payload ? b64e(JSON.stringify(payload)) : '' }) });
+  const t = await r.text(); try { const j = JSON.parse(t); return j.ok !== undefined ? j : { ok: false, error: j.Message || j.message || j.error || 'refused' }; } catch (e) { return { ok: false, error: 'HTTP ' + r.status }; }
+}
+function newKey(prefix) {   /* five groups of five, without 0, O, 1 and I */
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', g = () => [...crypto.getRandomValues(new Uint8Array(5))].map(x => A[x % A.length]).join('');
+  return [prefix, g(), g(), g(), g(), g()].join('-');
+}
+async function kekFor(key, ring, use) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(key), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: u8(ring.salt), iterations: ring.rounds, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, [use]);
+}
+async function pageKey(ring) {   /* the page key, opened with your own key */
+  const k = await kekFor(ADMIN, ring, 'decrypt');
+  for (const w of ring.wraps) { try { return await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u8(w.i) }, k, u8(w.c)); } catch (e) {} }
+  throw new Error('your key is not on this ring');
+}
+async function ringChange(org, name, key) {   /* key: seal for this person; null: take them off */
+  const f = await term({ action: 'ringFull', admin: ADMIN, org });
+  if (!f.ok) throw new Error(f.message);
+  const ring = f.ring, raw = await pageKey(ring);
+  let wraps = ring.wraps.filter(w => w.who !== name);
+  if (key) { const iv = crypto.getRandomValues(new Uint8Array(12)), k = await kekFor(key, ring, 'encrypt');
+    wraps.push({ who: name, i: b64u(iv), c: b64u(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, raw)), added: new Date().toISOString().slice(0, 19), by: WHO.admin }); }
+  if (!wraps.length) throw new Error('the ring would be empty');
+  const p = await term({ action: 'ringPut', admin: ADMIN, org, ring: { ...ring, wraps } });
+  if (!p.ok) throw new Error(p.message);
+  return p;
+}
+let PEOPLE = {};
+async function loadPeople(keep) {
+  if (!keep) say($('#pst'), '', 'Reading the people of every service…');
+  const P = {}, at = n => (P[n] = P[n] || { name: n });
+  const [t, c, d, r] = await Promise.allSettled([term({ action: 'peopleList', admin: ADMIN }), cam('adm_people_list'), call({ mode: 'people_list', admin: ADMIN }),
+    term({ action: 'ringFull', admin: ADMIN, org: $('#lOrg').value || 'sfx-ray' })]);
+  const notes = [];
+  if (t.status === 'fulfilled' && t.value.ok) t.value.people.forEach(p => at(p.name).t = p.roles); else notes.push('Terminal: ' + (t.value ? t.value.message : 'cannot be reached'));
+  if (c.status === 'fulfilled' && c.value.ok) c.value.people.forEach(p => at(p.name).c = p.role === 'admin' ? 'admin of ' + p.cust : p.role); else notes.push('CCN Camera: ' + (c.value ? c.value.error : 'cannot be reached'));
+  if (d.status === 'fulfilled' && d.value.ok) d.value.people.forEach(p => at(p.name).d = p.role === 'admin' ? 'admin of ' + p.prefix + '-…' : p.role); else notes.push('CCN Drive: ' + (d.value ? d.value.error : 'cannot be reached'));
+  if (r.status === 'fulfilled' && r.value.ok) r.value.ring.wraps.forEach(w => at(w.who).l = true); else notes.push('Locked pages: ' + (r.value ? r.value.message : 'cannot be reached'));
+  PEOPLE = P; const tb = $('#prows'); tb.textContent = '';
+  for (const p of Object.values(P).sort((a, b) => a.name.localeCompare(b.name))) {
+    const tr = document.createElement('tr'), td = (x, cls) => { const e = document.createElement('td'); e.textContent = x; if (cls) e.className = cls; tr.appendChild(e); return e; };
+    td(p.name); td(p.t ? p.t.join(', ') : '–', 'c'); td(p.c || '–', 'c'); td(p.d || '–', 'c'); td(p.l ? 'yes' : '–', 'c');
+    const cell = td(''), nk = document.createElement('button'), rm = document.createElement('button');
+    nk.className = 'plain small'; nk.textContent = 'New key'; nk.onclick = () => edit(p);
+    rm.className = 'stop small'; rm.textContent = 'Remove'; rm.style.marginLeft = '.3em'; rm.onclick = () => removeP(p, rm);
+    cell.append(nk, rm); tb.appendChild(tr);
+  }
+  if (notes.length) say($('#pst'), 'bad', notes.join(' · ')); else if (!keep) say($('#pst'), '', '');
+}
+function edit(p) {
+  $('#pname').value = p.name; $('#pkeyBox').hidden = true; $('#pres').textContent = '';
+  $('#sT').checked = !!p.t; document.querySelectorAll('[data-role]').forEach(x => x.checked = !!p.t && p.t.includes(x.dataset.role));
+  $('#sC').checked = !!p.c; if (p.c) { const sup = p.c === 'superadmin'; document.querySelector(`[name=cR][value=${sup ? 'superadmin' : 'admin'}]`).checked = true; if (!sup) $('#cCust').value = p.c.replace('admin of ', ''); }
+  $('#sD').checked = !!p.d; if (p.d) { const sup = p.d === 'superadmin'; document.querySelector(`[name=dR][value=${sup ? 'superadmin' : 'admin'}]`).checked = true; if (!sup) $('#dPfx').value = p.d.replace('admin of ', '').replace('-…', ''); }
+  $('#sL').checked = !!p.l; $('#pfx2').value = (p.c === 'superadmin' || p.d === 'superadmin') ? 'CCN' : 'SFX';
+  $('#pname').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function step(text, ok) { const li = document.createElement('li'); li.className = ok ? 'ok' : 'bad'; li.textContent = text; $('#pres').appendChild(li); }
+async function savePerson() {
+  const name = $('#pname').value.trim();
+  if (!/^[A-Za-z0-9 ()._-]{1,60}$/.test(name)) { say($('#pst'), 'bad', 'A name is letters, digits, spaces and ( ) . _ - only.'); return; }
+  if (name === WHO.admin) { say($('#pst'), 'bad', 'You cannot change your own key here.'); return; }
+  const roles = [...document.querySelectorAll('[data-role]:checked')].map(x => x.dataset.role);
+  if ($('#sT').checked && !roles.length) { say($('#pst'), 'bad', 'Tick at least one Terminal role, or untick Terminal.'); return; }
+  const key = newKey($('#pfx2').value), was = PEOPLE[name] || {};
+  $('#psave').disabled = true; $('#pres').textContent = ''; say($('#pst'), '', 'Saving in every service…');
+  const run = async (label, f) => { try { const r = await f(); if (r && r.ok === false) throw new Error(r.message || r.error); step(label, true); return true; } catch (e) { step(label + ': ' + e.message, false); return false; } };
+  const cR = document.querySelector('[name=cR]:checked').value, dR = document.querySelector('[name=dR]:checked').value;
+  const res = [
+    $('#sT').checked ? await run('Terminal: ' + roles.join(', '), () => term({ action: 'peopleSet', admin: ADMIN, name, key, roles }))
+      : was.t ? await run('Terminal: taken off', () => term({ action: 'peopleRemove', admin: ADMIN, name })) : true,
+    $('#sC').checked ? await run('CCN Camera: ' + (cR === 'admin' ? 'admin of ' + $('#cCust').value : 'superadmin'), () => cam('adm_people_set', { name, key, role: cR, cust: $('#cCust').value.trim().toLowerCase() }))
+      : was.c ? await run('CCN Camera: taken off', () => cam('adm_people_remove', { name })) : true,
+    $('#sD').checked ? await run('CCN Drive: ' + (dR === 'admin' ? 'admin of ' + $('#dPfx').value + '-…' : 'superadmin'), () => call({ mode: 'people_set', admin: ADMIN, name, key, role: dR, prefix: dR === 'admin' ? $('#dPfx').value.trim().toLowerCase() : '' }))
+      : was.d ? await run('CCN Drive: taken off', () => call({ mode: 'people_remove', admin: ADMIN, name })) : true,
+    $('#sL').checked ? await run('Locked pages of ' + $('#lOrg').value, () => ringChange($('#lOrg').value.trim(), name, key))
+      : was.l ? await run('Locked pages: taken off', () => ringChange($('#lOrg').value.trim(), name, null)) : true];
+  const anyOn = $('#sT').checked || $('#sC').checked || $('#sD').checked || $('#sL').checked;
+  if (anyOn && res.some(x => x)) { $('#pkName').textContent = name; $('#pkey').textContent = key; $('#pkeyBox').hidden = false; }
+  say($('#pst'), res.every(x => x) ? 'ok' : 'bad', res.every(x => x) ? `${name} is saved${anyOn ? ' with a new key; any earlier key of theirs no longer works' : ''}.` : 'Not every service took the change: see the list, then press Save again.');
+  $('#psave').disabled = false; await loadPeople(true);
+}
+async function removeP(p, b) {
+  if (p.name === WHO.admin) { say($('#pst'), 'bad', 'You cannot remove yourself.'); return; }
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Remove: sure?'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Remove'; }, 4000); return; }
+  b.disabled = true; $('#pres').textContent = '';
+  const run = async (label, f) => { try { const r = await f(); if (r && r.ok === false) throw new Error(r.message || r.error); step(label, true); } catch (e) { step(label + ': ' + e.message, false); } };
+  if (p.t) await run('Terminal', () => term({ action: 'peopleRemove', admin: ADMIN, name: p.name }));
+  if (p.c) await run('CCN Camera', () => cam('adm_people_remove', { name: p.name }));
+  if (p.d) await run('CCN Drive', () => call({ mode: 'people_remove', admin: ADMIN, name: p.name }));
+  if (p.l) await run('Locked pages', () => ringChange($('#lOrg').value.trim(), p.name, null));
+  say($('#pst'), 'ok', `${p.name} is taken off.`); await loadPeople(true);
+}
+$('#psave').onclick = savePerson;
+$('#pdone').onclick = () => { $('#pkey').textContent = ''; $('#pkName').textContent = ''; $('#pkeyBox').hidden = true; };
+
+
+/* test mode, people: Terminal, CCN Camera and the ring live in this page's memory; the ring is real cryptography */
+const MP = { t: { 'Owner': ['superadmin'], 'Demo manager': ['admin'] }, c: { 'Owner': { role: 'superadmin' }, 'Demo manager': { role: 'admin', cust: 'demo' } }, ring: null };
+async function mockRing() {
+  if (MP.ring) return MP.ring;
+  const raw = crypto.getRandomValues(new Uint8Array(32)), salt = b64u(crypto.getRandomValues(new Uint8Array(16)));
+  const ring = { salt, rounds: 600000, id: 'demo-ring', wraps: [] }, iv = crypto.getRandomValues(new Uint8Array(12));
+  const k = await kekFor('demo-super-key-0001', ring, 'encrypt');
+  ring.wraps.push({ who: 'Owner', i: b64u(iv), c: b64u(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, raw)) });
+  return (MP.ring = ring);
+}
+async function mockTerm(b) {
+  if (b.admin !== 'demo-super-key-0001') return { ok: false, message: 'Only a superadmin manages people.' };
+  if (b.action === 'peopleList') return { ok: true, people: Object.entries(MP.t).map(([name, roles]) => ({ name, roles })) };
+  if (b.action === 'peopleSet') { MP.t[b.name] = b.roles; return { ok: true }; }
+  if (b.action === 'peopleRemove') { delete MP.t[b.name]; return { ok: true }; }
+  if (b.action === 'ringFull') return { ok: true, ring: JSON.parse(JSON.stringify(await mockRing())) };
+  if (b.action === 'ringPut') { if (b.ring.id !== MP.ring.id) return { ok: false, message: "The ring's page key cannot change here." }; MP.ring = b.ring; return { ok: true }; }
+  return { ok: false, message: 'Unknown action.' };
+}
+function mockCam(mode, p) {
+  if (ADMIN !== 'demo-super-key-0001') return { ok: false, error: 'only a superadmin manages people' };
+  if (mode === 'adm_people_list') return { ok: true, people: Object.entries(MP.c).map(([name, a]) => ({ name, ...a })) };
+  if (mode === 'adm_people_set') { if (p.role === 'admin' && !p.cust) return { ok: false, error: 'an admin needs the customer ID of their organisation' }; MP.c[p.name] = { role: p.role, cust: p.role === 'admin' ? p.cust : null }; return { ok: true }; }
+  if (mode === 'adm_people_remove') { delete MP.c[p.name]; return { ok: true }; }
+}
+const MA = { 'Owner': { role: 'superadmin', prefix: '' }, 'Demo manager': { role: 'admin', prefix: 'demo' } };
+
 /* test mode (?mock=1): "demo-admin-key-0001" is an organisation's admin for "demo"; "demo-super-key-0001" a superadmin */
 const M = { drives: { 'demo-orders': { active: true, added: '2026-12-03T14:32:00' }, 'other-co': { active: true, added: '2026-12-04T10:00:00' } } };
 function mock(p) {
@@ -156,6 +342,10 @@ function mock(p) {
   const mine = id => adm.role === 'superadmin' || id.startsWith(adm.prefix + '-');
   const list = () => ({ ok: true, ...adm, drives: Object.entries(M.drives).filter(([id]) => mine(id)).map(([id, d]) => ({ id, ...d })).sort((a, b) => a.id.localeCompare(b.id)) });
   if (p.mode === 'admin_list') return list();
+  if (p.mode.startsWith('people_') && adm.role !== 'superadmin') return { ok: false, error: 'only a superadmin manages people' };
+  if (p.mode === 'people_list') return { ok: true, people: Object.entries(MA).map(([name, a]) => ({ name, ...a })) };
+  if (p.mode === 'people_set') { if (p.role === 'admin' && !p.prefix) return { ok: false, error: "an organisation's admin needs its prefix, e.g. sfx-ray." }; MA[p.name] = { role: p.role, prefix: p.prefix }; return { ok: true }; }
+  if (p.mode === 'people_remove') { delete MA[p.name]; return { ok: true }; }
   if (p.mode === 'admin_new') { const id = adm.role === 'superadmin' ? p.name : adm.prefix + '-' + p.name.replace(new RegExp('^' + adm.prefix + '-'), '');
     if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(id)) return { ok: false, error: 'a name is letters a to z, digits and -, up to 40 characters in all' };
     if (M.drives[id] && M.drives[id].active) return { ok: false, error: id + ' is active: press Stop first, then make it again' };

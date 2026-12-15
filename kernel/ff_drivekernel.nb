@@ -23,10 +23,10 @@
 NotebookFileLineBreakTest
 NotebookFileLineBreakTest
 NotebookDataPosition[      1060,         20]
-NotebookDataLength[     13877,        260]
-NotebookOptionsPosition[     14507,        261]
-NotebookOutlinePosition[     14824,        275]
-CellTagsIndexPosition[     14781,        272]
+NotebookDataLength[     15807,        292]
+NotebookOptionsPosition[     16437,        293]
+NotebookOutlinePosition[     16754,        307]
+CellTagsIndexPosition[     16711,        304]
 WindowFrame->Normal*)
 
 (* Beginning of Notebook Content *)
@@ -34,7 +34,7 @@ Notebook[{
 Cell["\<\
 (*1*)
 (* id: db62316a-6839-4f0a-9cfa-a40db989e370 \[CenterDot] ff_drivekernel \
-\[CenterDot] cell 1 of 1 \[CenterDot] updated 2026-12-15 05:00 UTC *)
+\[CenterDot] cell 1 of 1 \[CenterDot] updated 2026-12-15 05:40 UTC *)
 (* DriveKernel: the CCN Cloud kernel of CCN Drive Tiny, in account ccn \
 (outside).
    \[Copyright] Computational Classnotes \[CenterDot] All rights reserved. No \
@@ -82,9 +82,14 @@ stay. An active drive is refused:
      by the Cloud (\"not stored\", found in the live test of 15 December \
 2026, 04:50); they are now stored under
      a plain-ASCII form of the name (Muller, Cafe, epuron); # and % become _.
+   1.0a6 (15 December 2026): one keys page for all keys (owner, 15 December \
+2026, 05:04): a superadmin lists,
+     adds, replaces and removes the people who may issue drives (people_list, \
+people_set with name, key, role,
+     prefix; people_remove with name); nobody removes themselves.
    No mode lists, reads, replaces or deletes a file. Keys are never stored, \
 only their SHA-256. *)
-driveVersion = \"1.0a5\";
+driveVersion = \"1.0a6\";
 driveRoot = \"Drive\";
 driveMaxBytes = 10485760;
 driveAccountQ[] := StringStartsQ[First[CloudObject[\"DriveKernel\"]], \
@@ -201,21 +206,46 @@ Module]];
   c[id, \"active\"] = flag; CloudPut[c, CloudObject[driveRoot <> \"/customers\
 \"]];
   <|\"ok\" -> True, \"id\" -> id, \"active\" -> flag|>];
+drivePeopleSet[adm_Association, a_Association] := Module[{r},
+  If[adm[\"role\"] =!= \"superadmin\", Return[driveFail[\"only a superadmin \
+manages people\"], Module]];
+  r = Which[a[\"role\"] === \"superadmin\", driveAdminAdd[a[\"name\"], \
+a[\"key\"], \"superadmin\"],
+    a[\"role\"] === \"admin\", driveAdminAdd[a[\"name\"], a[\"key\"], \"admin\
+\", a[\"prefix\"]], True, \"Refused: role is superadmin or admin.\"];
+  If[StringQ[r], driveFail[StringDelete[r, \"Refused: \"]], <|\"ok\" -> True, \
+\"name\" -> a[\"name\"], \"role\" -> a[\"role\"]|>]];
+drivePeopleRemove[adm_Association, name_] := Module[{r},
+  If[adm[\"role\"] =!= \"superadmin\", Return[driveFail[\"only a superadmin \
+manages people\"], Module]];
+  If[name === adm[\"name\"], Return[driveFail[\"you cannot remove \
+yourself\"], Module]];
+  r = driveAdminRemove[name]; If[StringStartsQ[r, \"Refused\"], \
+driveFail[StringDelete[r, \"Refused: \"]], <|\"ok\" -> True, \"name\" -> \
+name|>]];
 driveAdminHandle[a_Association] := Module[{adm = driveAdminOK[a[\"admin\"]]},
   If[!AssociationQ[adm], Return[driveFail[\"refused\"], Module]];
   Switch[a[\"mode\"], \"admin_list\", driveAdminList[adm], \"admin_new\", \
 driveAdminNew[adm, a[\"name\"]],
    \"admin_stop\", driveAdminSet[adm, a[\"id\"], False], \"admin_start\", \
-driveAdminSet[adm, a[\"id\"], True], _, driveFail[\"unknown mode\"]]];
+driveAdminSet[adm, a[\"id\"], True],
+   \"people_list\", If[adm[\"role\"] === \"superadmin\", <|\"ok\" -> True, \
+\"people\" -> (<|\"name\" -> #[[1]], \"role\" -> #[[2]], \"prefix\" -> \
+#[[3]], \"added\" -> #[[4]]|> & /@ driveAdminNames[])|>, driveFail[\"only a \
+superadmin manages people\"]],
+   \"people_set\", drivePeopleSet[adm, a], \"people_remove\", \
+drivePeopleRemove[adm, a[\"name\"]], _, driveFail[\"unknown mode\"]]];
 driveHandle[a_Association] := Switch[a[\"mode\"], \"ping\", <|\"ok\" -> True, \
 \"service\" -> \"DriveKernel\", \"version\" -> driveVersion|>, \"put\", \
 drivePut[a],
-  \"admin_list\" | \"admin_new\" | \"admin_stop\" | \"admin_start\", \
-driveAdminHandle[a], _, driveFail[\"unknown mode\"]];
+  \"admin_list\" | \"admin_new\" | \"admin_stop\" | \"admin_start\" | \
+\"people_list\" | \"people_set\" | \"people_remove\", driveAdminHandle[a], _, \
+driveFail[\"unknown mode\"]];
 driveKernel = APIFunction[{\"mode\" -> \"String\", \"id\" -> \"String\" -> \"\
 \", \"key\" -> \"String\" -> \"\", \"name\" -> \"String\" -> \"\", \"sha256\" \
 -> \"String\" -> \"\", \"data\" -> \"String\" -> \"\", \"admin\" -> \
-\"String\" -> \"\"}, driveHandle[#] &, \"JSON\"];
+\"String\" -> \"\", \"role\" -> \"String\" -> \"\", \"prefix\" -> \"String\" \
+-> \"\"}, driveHandle[#] &, \"JSON\"];
 (* the owner only, signed in to ccn: who may issue drives. Keys never stored \
 in the clear. *)
 driveAdminAdd[name_String, key_String, role : (\"superadmin\" | \"admin\"), \
@@ -241,8 +271,9 @@ ffDriveKernelSave[] := Module[{base = \"AI/freeform/ff/drivekernel/\", names \
 \"driveAscii\", \"driveSafeName\", \"driveStamp\", \"driveFail\", \
 \"driveShareFolders\", \"driveShareAll\", \"drivePut\", \"driveClean\", \
 \"driveAdmins\", \"driveAdminOK\", \"driveInScope\", \"driveNewKey\", \
-\"driveAdminList\", \"driveAdminNew\", \"driveAdminSet\", \
-\"driveAdminHandle\", \"driveHandle\"}},
+\"driveAdminList\", \"driveAdminNew\", \"driveAdminSet\", \"driveAdminAdd\", \
+\"driveAdminRemove\", \"driveAdminNames\", \"drivePeopleSet\", \
+\"drivePeopleRemove\", \"driveAdminHandle\", \"driveHandle\"}},
   If[!driveAccountQ[], Return[\"Refused: sign in to ccn first (the address \
 must begin https://www.wolframcloud.com/obj/ccn/).\"]];
   Scan[CloudSave[Evaluate[Symbol[#]], CloudObject[base <> #]] &, names];
@@ -250,14 +281,15 @@ must begin https://www.wolframcloud.com/obj/ccn/).\"]];
 driveAccountQ, driveCustomers, driveIdQ, driveKeyQ, driveAscii, \
 driveSafeName, driveStamp, driveFail, driveShareFolders, driveShareAll, \
 drivePut, driveClean, driveAdmins, driveAdminOK, driveInScope, driveNewKey, \
-driveAdminList, driveAdminNew, driveAdminSet, driveAdminHandle, driveHandle, \
-driveAdminAdd, driveAdminRemove, driveAdminNames}, CloudObject[base <> \
-\"DriveKernelBundle\"]];
+driveAdminList, driveAdminNew, driveAdminSet, driveAdminAdd, \
+driveAdminRemove, driveAdminNames, drivePeopleSet, drivePeopleRemove, \
+driveAdminHandle, driveHandle, driveAdminAdd, driveAdminRemove, \
+driveAdminNames}, CloudObject[base <> \"DriveKernelBundle\"]];
   {First[CloudObject[base <> \"DriveKernelBundle\"]], \
 First[CloudDeploy[driveKernel, CloudObject[\"DriveKernel\"], Permissions -> \
 \"Public\"]], driveShareAll[]}];
 ffDriveKernelSave[]\
-\>", "Input",ExpressionUUID->"3ae99058-38b4-4393-ba1e-349dfa598440"]
+\>", "Input",ExpressionUUID->"ac50c014-d546-4634-8aff-5283c3900d35"]
 },
 FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (May 19, 2026)",
 StyleDefinitions->"Default.nb",
@@ -274,7 +306,7 @@ CellTagsIndex->{}
 *)
 (*NotebookFileOutline
 Notebook[{
-Cell[1460, 33, 13043, 226, 70, "Input",ExpressionUUID->"3ae99058-38b4-4393-ba1e-349dfa598440"]
+Cell[1460, 33, 14973, 258, 70, "Input",ExpressionUUID->"ac50c014-d546-4634-8aff-5283c3900d35"]
 }
 ]
 *)

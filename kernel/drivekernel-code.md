@@ -11,11 +11,12 @@
 1.3. **1.0a3 (10 December 2026):** adds the admin modes used by the web page https://lossofgenerality.github.io/ccn-drive-tiny/keys/ (make, list, stop and start drives with an admin's own key; no notebook). Who may issue drives is set once with `kernel/ccn_drive_admins.nb`.
 1.3a. **1.0a4 (14 December 2026):** a stopped drive can be made again under the same name, with a new key; the old key is refused from then on, and the drive's files stay. An active drive must be stopped first.
 1.3b. **1.0a5 (15 December 2026):** file names outside plain ASCII (Müller, Café, エプロン) are stored under a plain-ASCII form (Muller, Cafe, epuron); before, the Cloud refused them and the file waited for ever.
+1.3c. **1.0a6 (15 December 2026):** for the one keys page: a superadmin lists, adds, replaces and removes the people who may issue drives (modes people_list, people_set, people_remove).
 1.4. **It writes:** the functions under `AI/freeform/ff/drivekernel/`, the bundle `AI/freeform/ff/drivekernel/DriveKernelBundle` (private), and the public API `DriveKernel`.
 
 ```wolfram
 (*1*)
-(* id: db62316a-6839-4f0a-9cfa-a40db989e370 · ff_drivekernel · cell 1 of 1 · updated 2026-12-15 05:00 UTC *)
+(* id: db62316a-6839-4f0a-9cfa-a40db989e370 · ff_drivekernel · cell 1 of 1 · updated 2026-12-15 05:40 UTC *)
 (* DriveKernel: the CCN Cloud kernel of CCN Drive Tiny, in account ccn (outside).
    © Computational Classnotes · All rights reserved. No copying or cloning without written permission. (The code keeps its own licence, CC BY-NC-SA 4.0.)
    By Dara O Shayda and Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory
@@ -41,8 +42,11 @@
    1.0a5 (15 December 2026): file names with letters outside plain ASCII (Müller, Café, エプロン) were refused
      by the Cloud ("not stored", found in the live test of 15 December 2026, 04:50); they are now stored under
      a plain-ASCII form of the name (Muller, Cafe, epuron); # and % become _.
+   1.0a6 (15 December 2026): one keys page for all keys (owner, 15 December 2026, 05:04): a superadmin lists,
+     adds, replaces and removes the people who may issue drives (people_list, people_set with name, key, role,
+     prefix; people_remove with name); nobody removes themselves.
    No mode lists, reads, replaces or deletes a file. Keys are never stored, only their SHA-256. *)
-driveVersion = "1.0a5";
+driveVersion = "1.0a6";
 driveRoot = "Drive";
 driveMaxBytes = 10485760;
 driveAccountQ[] := StringStartsQ[First[CloudObject["DriveKernel"]], "https://www.wolframcloud.com/obj/ccn/"];
@@ -96,13 +100,24 @@ driveAdminSet[adm_Association, id_, flag : True | False] := Module[{c = driveCus
   If[!driveInScope[adm, id], Return[driveFail["not one of your drives"], Module]];
   c[id, "active"] = flag; CloudPut[c, CloudObject[driveRoot <> "/customers"]];
   <|"ok" -> True, "id" -> id, "active" -> flag|>];
+drivePeopleSet[adm_Association, a_Association] := Module[{r},
+  If[adm["role"] =!= "superadmin", Return[driveFail["only a superadmin manages people"], Module]];
+  r = Which[a["role"] === "superadmin", driveAdminAdd[a["name"], a["key"], "superadmin"],
+    a["role"] === "admin", driveAdminAdd[a["name"], a["key"], "admin", a["prefix"]], True, "Refused: role is superadmin or admin."];
+  If[StringQ[r], driveFail[StringDelete[r, "Refused: "]], <|"ok" -> True, "name" -> a["name"], "role" -> a["role"]|>]];
+drivePeopleRemove[adm_Association, name_] := Module[{r},
+  If[adm["role"] =!= "superadmin", Return[driveFail["only a superadmin manages people"], Module]];
+  If[name === adm["name"], Return[driveFail["you cannot remove yourself"], Module]];
+  r = driveAdminRemove[name]; If[StringStartsQ[r, "Refused"], driveFail[StringDelete[r, "Refused: "]], <|"ok" -> True, "name" -> name|>]];
 driveAdminHandle[a_Association] := Module[{adm = driveAdminOK[a["admin"]]},
   If[!AssociationQ[adm], Return[driveFail["refused"], Module]];
   Switch[a["mode"], "admin_list", driveAdminList[adm], "admin_new", driveAdminNew[adm, a["name"]],
-   "admin_stop", driveAdminSet[adm, a["id"], False], "admin_start", driveAdminSet[adm, a["id"], True], _, driveFail["unknown mode"]]];
+   "admin_stop", driveAdminSet[adm, a["id"], False], "admin_start", driveAdminSet[adm, a["id"], True],
+   "people_list", If[adm["role"] === "superadmin", <|"ok" -> True, "people" -> (<|"name" -> #[[1]], "role" -> #[[2]], "prefix" -> #[[3]], "added" -> #[[4]]|> & /@ driveAdminNames[])|>, driveFail["only a superadmin manages people"]],
+   "people_set", drivePeopleSet[adm, a], "people_remove", drivePeopleRemove[adm, a["name"]], _, driveFail["unknown mode"]]];
 driveHandle[a_Association] := Switch[a["mode"], "ping", <|"ok" -> True, "service" -> "DriveKernel", "version" -> driveVersion|>, "put", drivePut[a],
-  "admin_list" | "admin_new" | "admin_stop" | "admin_start", driveAdminHandle[a], _, driveFail["unknown mode"]];
-driveKernel = APIFunction[{"mode" -> "String", "id" -> "String" -> "", "key" -> "String" -> "", "name" -> "String" -> "", "sha256" -> "String" -> "", "data" -> "String" -> "", "admin" -> "String" -> ""}, driveHandle[#] &, "JSON"];
+  "admin_list" | "admin_new" | "admin_stop" | "admin_start" | "people_list" | "people_set" | "people_remove", driveAdminHandle[a], _, driveFail["unknown mode"]];
+driveKernel = APIFunction[{"mode" -> "String", "id" -> "String" -> "", "key" -> "String" -> "", "name" -> "String" -> "", "sha256" -> "String" -> "", "data" -> "String" -> "", "admin" -> "String" -> "", "role" -> "String" -> "", "prefix" -> "String" -> ""}, driveHandle[#] &, "JSON"];
 (* the owner only, signed in to ccn: who may issue drives. Keys never stored in the clear. *)
 driveAdminAdd[name_String, key_String, role : ("superadmin" | "admin"), prefix_ : None] := Module[{k = driveClean[key], a},
   Which[!driveAccountQ[], "Refused: sign in to ccn first.",
@@ -112,10 +127,10 @@ driveAdminAdd[name_String, key_String, role : ("superadmin" | "admin"), prefix_ 
    CloudPut[a, CloudObject[driveRoot <> "/admins"], Permissions -> "Private"]; {name, role, Replace[prefix, None -> ""]}]];
 driveAdminRemove[name_String] := Module[{a = driveAdmins[]}, If[!KeyExistsQ[a, name], "Refused: no admin " <> name <> ".", CloudPut[KeyDrop[a, name], CloudObject[driveRoot <> "/admins"], Permissions -> "Private"]; name]];
 driveAdminNames[] := KeyValueMap[{#1, #2["role"], Replace[#2["prefix"], None -> ""], #2["added"]} &, driveAdmins[]];
-ffDriveKernelSave[] := Module[{base = "AI/freeform/ff/drivekernel/", names = {"driveAccountQ", "driveCustomers", "driveIdQ", "driveKeyQ", "driveAscii", "driveSafeName", "driveStamp", "driveFail", "driveShareFolders", "driveShareAll", "drivePut", "driveClean", "driveAdmins", "driveAdminOK", "driveInScope", "driveNewKey", "driveAdminList", "driveAdminNew", "driveAdminSet", "driveAdminHandle", "driveHandle"}},
+ffDriveKernelSave[] := Module[{base = "AI/freeform/ff/drivekernel/", names = {"driveAccountQ", "driveCustomers", "driveIdQ", "driveKeyQ", "driveAscii", "driveSafeName", "driveStamp", "driveFail", "driveShareFolders", "driveShareAll", "drivePut", "driveClean", "driveAdmins", "driveAdminOK", "driveInScope", "driveNewKey", "driveAdminList", "driveAdminNew", "driveAdminSet", "driveAdminAdd", "driveAdminRemove", "driveAdminNames", "drivePeopleSet", "drivePeopleRemove", "driveAdminHandle", "driveHandle"}},
   If[!driveAccountQ[], Return["Refused: sign in to ccn first (the address must begin https://www.wolframcloud.com/obj/ccn/)."]];
   Scan[CloudSave[Evaluate[Symbol[#]], CloudObject[base <> #]] &, names];
-  CloudSave[{driveVersion, driveRoot, driveMaxBytes, driveQuotes, driveAccountQ, driveCustomers, driveIdQ, driveKeyQ, driveAscii, driveSafeName, driveStamp, driveFail, driveShareFolders, driveShareAll, drivePut, driveClean, driveAdmins, driveAdminOK, driveInScope, driveNewKey, driveAdminList, driveAdminNew, driveAdminSet, driveAdminHandle, driveHandle, driveAdminAdd, driveAdminRemove, driveAdminNames}, CloudObject[base <> "DriveKernelBundle"]];
+  CloudSave[{driveVersion, driveRoot, driveMaxBytes, driveQuotes, driveAccountQ, driveCustomers, driveIdQ, driveKeyQ, driveAscii, driveSafeName, driveStamp, driveFail, driveShareFolders, driveShareAll, drivePut, driveClean, driveAdmins, driveAdminOK, driveInScope, driveNewKey, driveAdminList, driveAdminNew, driveAdminSet, driveAdminAdd, driveAdminRemove, driveAdminNames, drivePeopleSet, drivePeopleRemove, driveAdminHandle, driveHandle, driveAdminAdd, driveAdminRemove, driveAdminNames}, CloudObject[base <> "DriveKernelBundle"]];
   {First[CloudObject[base <> "DriveKernelBundle"]], First[CloudDeploy[driveKernel, CloudObject["DriveKernel"], Permissions -> "Public"]], driveShareAll[]}];
 ffDriveKernelSave[]
 ```
