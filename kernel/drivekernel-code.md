@@ -10,11 +10,12 @@
 1.2. **The account guard:** the release refuses unless the account resolves to `https://www.wolframcloud.com/obj/ccn/`.
 1.3. **1.0a3 (10 December 2026):** adds the admin modes used by the web page https://lossofgenerality.github.io/ccn-drive-tiny/keys/ (make, list, stop and start drives with an admin's own key; no notebook). Who may issue drives is set once with `kernel/ccn_drive_admins.nb`.
 1.3a. **1.0a4 (14 December 2026):** a stopped drive can be made again under the same name, with a new key; the old key is refused from then on, and the drive's files stay. An active drive must be stopped first.
+1.3b. **1.0a5 (15 December 2026):** file names outside plain ASCII (Müller, Café, エプロン) are stored under a plain-ASCII form (Muller, Cafe, epuron); before, the Cloud refused them and the file waited for ever.
 1.4. **It writes:** the functions under `AI/freeform/ff/drivekernel/`, the bundle `AI/freeform/ff/drivekernel/DriveKernelBundle` (private), and the public API `DriveKernel`.
 
 ```wolfram
 (*1*)
-(* id: db62316a-6839-4f0a-9cfa-a40db989e370 · ff_drivekernel · cell 1 of 1 · updated 2026-12-14 18:55 UTC *)
+(* id: db62316a-6839-4f0a-9cfa-a40db989e370 · ff_drivekernel · cell 1 of 1 · updated 2026-12-15 05:00 UTC *)
 (* DriveKernel: the CCN Cloud kernel of CCN Drive Tiny, in account ccn (outside).
    © Computational Classnotes · All rights reserved. No copying or cloning without written permission. (The code keeps its own licence, CC BY-NC-SA 4.0.)
    By Dara O Shayda and Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory
@@ -37,15 +38,19 @@
      2026, 18:43): admin_new on a stopped drive gives it a new key, which replaces the old one (the old key
      is refused from then on), and starts it again; its files and folder stay. An active drive is refused:
      "press Stop first". admin_list shows when a drive was last renewed.
+   1.0a5 (15 December 2026): file names with letters outside plain ASCII (Müller, Café, エプロン) were refused
+     by the Cloud ("not stored", found in the live test of 15 December 2026, 04:50); they are now stored under
+     a plain-ASCII form of the name (Muller, Cafe, epuron); # and % become _.
    No mode lists, reads, replaces or deletes a file. Keys are never stored, only their SHA-256. *)
-driveVersion = "1.0a4";
+driveVersion = "1.0a5";
 driveRoot = "Drive";
 driveMaxBytes = 10485760;
 driveAccountQ[] := StringStartsQ[First[CloudObject["DriveKernel"]], "https://www.wolframcloud.com/obj/ccn/"];
 driveCustomers[] := Replace[Quiet[CloudGet[CloudObject[driveRoot <> "/customers"]]], Except[_Association] -> <||>];
 driveIdQ[id_] := StringQ[id] && StringMatchQ[id, RegularExpression["[a-z0-9][a-z0-9-]{0,39}"]];
 driveKeyQ[id_, key_] := Module[{c}, If[!driveIdQ[id] || !StringQ[key] || key === "", Return[False]]; c = driveCustomers[]; KeyExistsQ[c, id] && TrueQ[c[id]["active"]] && Hash[key, "SHA256", "HexString"] === c[id]["sha256"]];
-driveSafeName[name_String] := Module[{parts}, parts = Select[StringSplit[name, "/"], # =!= "" && # =!= "." && # =!= ".." &]; parts = StringTake[StringReplace[#, RegularExpression["[\\\\:\"<>|?\\x00-\\x1f]"] -> "_"], UpTo[100]] & /@ parts; If[parts === {}, "file", StringRiffle[Take[parts, UpTo[8]], "/"]]];
+driveAscii[s_String] := StringReplace[Transliterate[RemoveDiacritics[StringReplace[s, {"\[OpenCurlyQuote]" | "\[CloseCurlyQuote]" -> "'", "\[OpenCurlyDoubleQuote]" | "\[CloseCurlyDoubleQuote]" -> "_", "\[Dash]" | "\[LongDash]" -> "-", "\:00df" -> "ss"}]]], RegularExpression["[^\\x20-\\x7e]"] -> "_"];
+driveSafeName[name_String] := Module[{parts}, parts = Select[StringSplit[name, "/"], # =!= "" && # =!= "." && # =!= ".." &]; parts = StringTake[StringReplace[driveAscii[#], RegularExpression["[\\\\:\"<>|?*#%\\x00-\\x1f]"] -> "_"], UpTo[100]] & /@ parts; parts = Select[parts, # =!= "" && # =!= "." && # =!= ".." &]; If[parts === {}, "file", StringRiffle[Take[parts, UpTo[8]], "/"]]];
 driveSafeName[_] := "file";
 driveStamp[] := DateString[TimeZoneConvert[Now, 0], {"Year", "Month", "Day", "-", "Hour", "Minute", "Second"}] <> "-" <> IntegerString[RandomInteger[65535], 16, 4];
 driveFail[msg_String] := <|"ok" -> False, "error" -> msg|>;
@@ -107,10 +112,10 @@ driveAdminAdd[name_String, key_String, role : ("superadmin" | "admin"), prefix_ 
    CloudPut[a, CloudObject[driveRoot <> "/admins"], Permissions -> "Private"]; {name, role, Replace[prefix, None -> ""]}]];
 driveAdminRemove[name_String] := Module[{a = driveAdmins[]}, If[!KeyExistsQ[a, name], "Refused: no admin " <> name <> ".", CloudPut[KeyDrop[a, name], CloudObject[driveRoot <> "/admins"], Permissions -> "Private"]; name]];
 driveAdminNames[] := KeyValueMap[{#1, #2["role"], Replace[#2["prefix"], None -> ""], #2["added"]} &, driveAdmins[]];
-ffDriveKernelSave[] := Module[{base = "AI/freeform/ff/drivekernel/", names = {"driveAccountQ", "driveCustomers", "driveIdQ", "driveKeyQ", "driveSafeName", "driveStamp", "driveFail", "driveShareFolders", "driveShareAll", "drivePut", "driveClean", "driveAdmins", "driveAdminOK", "driveInScope", "driveNewKey", "driveAdminList", "driveAdminNew", "driveAdminSet", "driveAdminHandle", "driveHandle"}},
+ffDriveKernelSave[] := Module[{base = "AI/freeform/ff/drivekernel/", names = {"driveAccountQ", "driveCustomers", "driveIdQ", "driveKeyQ", "driveAscii", "driveSafeName", "driveStamp", "driveFail", "driveShareFolders", "driveShareAll", "drivePut", "driveClean", "driveAdmins", "driveAdminOK", "driveInScope", "driveNewKey", "driveAdminList", "driveAdminNew", "driveAdminSet", "driveAdminHandle", "driveHandle"}},
   If[!driveAccountQ[], Return["Refused: sign in to ccn first (the address must begin https://www.wolframcloud.com/obj/ccn/)."]];
   Scan[CloudSave[Evaluate[Symbol[#]], CloudObject[base <> #]] &, names];
-  CloudSave[{driveVersion, driveRoot, driveMaxBytes, driveQuotes, driveAccountQ, driveCustomers, driveIdQ, driveKeyQ, driveSafeName, driveStamp, driveFail, driveShareFolders, driveShareAll, drivePut, driveClean, driveAdmins, driveAdminOK, driveInScope, driveNewKey, driveAdminList, driveAdminNew, driveAdminSet, driveAdminHandle, driveHandle, driveAdminAdd, driveAdminRemove, driveAdminNames}, CloudObject[base <> "DriveKernelBundle"]];
+  CloudSave[{driveVersion, driveRoot, driveMaxBytes, driveQuotes, driveAccountQ, driveCustomers, driveIdQ, driveKeyQ, driveAscii, driveSafeName, driveStamp, driveFail, driveShareFolders, driveShareAll, drivePut, driveClean, driveAdmins, driveAdminOK, driveInScope, driveNewKey, driveAdminList, driveAdminNew, driveAdminSet, driveAdminHandle, driveHandle, driveAdminAdd, driveAdminRemove, driveAdminNames}, CloudObject[base <> "DriveKernelBundle"]];
   {First[CloudObject[base <> "DriveKernelBundle"]], First[CloudDeploy[driveKernel, CloudObject["DriveKernel"], Permissions -> "Public"]], driveShareAll[]}];
 ffDriveKernelSave[]
 ```

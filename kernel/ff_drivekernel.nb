@@ -23,10 +23,10 @@
 NotebookFileLineBreakTest
 NotebookFileLineBreakTest
 NotebookDataPosition[      1060,         20]
-NotebookDataLength[     13075,        249]
-NotebookOptionsPosition[     13705,        250]
-NotebookOutlinePosition[     14022,        264]
-CellTagsIndexPosition[     13979,        261]
+NotebookDataLength[     13877,        260]
+NotebookOptionsPosition[     14507,        261]
+NotebookOutlinePosition[     14824,        275]
+CellTagsIndexPosition[     14781,        272]
 WindowFrame->Normal*)
 
 (* Beginning of Notebook Content *)
@@ -34,7 +34,7 @@ Notebook[{
 Cell["\<\
 (*1*)
 (* id: db62316a-6839-4f0a-9cfa-a40db989e370 \[CenterDot] ff_drivekernel \
-\[CenterDot] cell 1 of 1 \[CenterDot] updated 2026-12-14 18:55 UTC *)
+\[CenterDot] cell 1 of 1 \[CenterDot] updated 2026-12-15 05:00 UTC *)
 (* DriveKernel: the CCN Cloud kernel of CCN Drive Tiny, in account ccn \
 (outside).
    \[Copyright] Computational Classnotes \[CenterDot] All rights reserved. No \
@@ -77,9 +77,14 @@ replaces the old one (the old key
      is refused from then on), and starts it again; its files and folder \
 stay. An active drive is refused:
      \"press Stop first\". admin_list shows when a drive was last renewed.
+   1.0a5 (15 December 2026): file names with letters outside plain ASCII (M\
+\[UDoubleDot]ller, Caf\[EAcute], \:30a8\:30d7\:30ed\:30f3) were refused
+     by the Cloud (\"not stored\", found in the live test of 15 December \
+2026, 04:50); they are now stored under
+     a plain-ASCII form of the name (Muller, Cafe, epuron); # and % become _.
    No mode lists, reads, replaces or deletes a file. Keys are never stored, \
 only their SHA-256. *)
-driveVersion = \"1.0a4\";
+driveVersion = \"1.0a5\";
 driveRoot = \"Drive\";
 driveMaxBytes = 10485760;
 driveAccountQ[] := StringStartsQ[First[CloudObject[\"DriveKernel\"]], \
@@ -92,12 +97,18 @@ driveKeyQ[id_, key_] := Module[{c}, If[!driveIdQ[id] || !StringQ[key] || key \
 === \"\", Return[False]]; c = driveCustomers[]; KeyExistsQ[c, id] && \
 TrueQ[c[id][\"active\"]] && Hash[key, \"SHA256\", \"HexString\"] === \
 c[id][\"sha256\"]];
+driveAscii[s_String] := \
+StringReplace[Transliterate[RemoveDiacritics[StringReplace[s, \
+{\"\\[OpenCurlyQuote]\" | \"\\[CloseCurlyQuote]\" -> \"'\", \
+\"\\[OpenCurlyDoubleQuote]\" | \"\\[CloseCurlyDoubleQuote]\" -> \"_\", \
+\"\\[Dash]\" | \"\\[LongDash]\" -> \"-\", \"\\:00df\" -> \"ss\"}]]], \
+RegularExpression[\"[^\\\\x20-\\\\x7e]\"] -> \"_\"];
 driveSafeName[name_String] := Module[{parts}, parts = \
 Select[StringSplit[name, \"/\"], # =!= \"\" && # =!= \".\" && # =!= \"..\" \
-&]; parts = StringTake[StringReplace[#, \
-RegularExpression[\"[\\\\\\\\:\\\"<>|?\\\\x00-\\\\x1f]\"] -> \"_\"], \
-UpTo[100]] & /@ parts; If[parts === {}, \"file\", StringRiffle[Take[parts, \
-UpTo[8]], \"/\"]]];
+&]; parts = StringTake[StringReplace[driveAscii[#], RegularExpression[\"[\\\\\
+\\\\:\\\"<>|?*#%\\\\x00-\\\\x1f]\"] -> \"_\"], UpTo[100]] & /@ parts; parts = \
+Select[parts, # =!= \"\" && # =!= \".\" && # =!= \"..\" &]; If[parts === {}, \
+\"file\", StringRiffle[Take[parts, UpTo[8]], \"/\"]]];
 driveSafeName[_] := \"file\";
 driveStamp[] := DateString[TimeZoneConvert[Now, 0], {\"Year\", \"Month\", \
 \"Day\", \"-\", \"Hour\", \"Minute\", \"Second\"}] <> \"-\" <> \
@@ -227,18 +238,18 @@ driveAdminNames[] := KeyValueMap[{#1, #2[\"role\"], Replace[#2[\"prefix\"], \
 None -> \"\"], #2[\"added\"]} &, driveAdmins[]];
 ffDriveKernelSave[] := Module[{base = \"AI/freeform/ff/drivekernel/\", names \
 = {\"driveAccountQ\", \"driveCustomers\", \"driveIdQ\", \"driveKeyQ\", \
-\"driveSafeName\", \"driveStamp\", \"driveFail\", \"driveShareFolders\", \
-\"driveShareAll\", \"drivePut\", \"driveClean\", \"driveAdmins\", \
-\"driveAdminOK\", \"driveInScope\", \"driveNewKey\", \"driveAdminList\", \
-\"driveAdminNew\", \"driveAdminSet\", \"driveAdminHandle\", \
-\"driveHandle\"}},
+\"driveAscii\", \"driveSafeName\", \"driveStamp\", \"driveFail\", \
+\"driveShareFolders\", \"driveShareAll\", \"drivePut\", \"driveClean\", \
+\"driveAdmins\", \"driveAdminOK\", \"driveInScope\", \"driveNewKey\", \
+\"driveAdminList\", \"driveAdminNew\", \"driveAdminSet\", \
+\"driveAdminHandle\", \"driveHandle\"}},
   If[!driveAccountQ[], Return[\"Refused: sign in to ccn first (the address \
 must begin https://www.wolframcloud.com/obj/ccn/).\"]];
   Scan[CloudSave[Evaluate[Symbol[#]], CloudObject[base <> #]] &, names];
   CloudSave[{driveVersion, driveRoot, driveMaxBytes, driveQuotes, \
-driveAccountQ, driveCustomers, driveIdQ, driveKeyQ, driveSafeName, \
-driveStamp, driveFail, driveShareFolders, driveShareAll, drivePut, \
-driveClean, driveAdmins, driveAdminOK, driveInScope, driveNewKey, \
+driveAccountQ, driveCustomers, driveIdQ, driveKeyQ, driveAscii, \
+driveSafeName, driveStamp, driveFail, driveShareFolders, driveShareAll, \
+drivePut, driveClean, driveAdmins, driveAdminOK, driveInScope, driveNewKey, \
 driveAdminList, driveAdminNew, driveAdminSet, driveAdminHandle, driveHandle, \
 driveAdminAdd, driveAdminRemove, driveAdminNames}, CloudObject[base <> \
 \"DriveKernelBundle\"]];
@@ -246,11 +257,11 @@ driveAdminAdd, driveAdminRemove, driveAdminNames}, CloudObject[base <> \
 First[CloudDeploy[driveKernel, CloudObject[\"DriveKernel\"], Permissions -> \
 \"Public\"]], driveShareAll[]}];
 ffDriveKernelSave[]\
-\>", "Input",ExpressionUUID->"2b86b9e8-2569-4e75-8a15-d2ef7b0988a1"]
+\>", "Input",ExpressionUUID->"3ae99058-38b4-4393-ba1e-349dfa598440"]
 },
 FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (May 19, 2026)",
 StyleDefinitions->"Default.nb",
-ExpressionUUID->"c78ec419-3a8c-47eb-8414-41161a02c21e"
+ExpressionUUID->"b59721e2-70ea-44e0-9ede-e4a87a27cbb3"
 ]
 (* End of Notebook Content *)
 
@@ -263,7 +274,7 @@ CellTagsIndex->{}
 *)
 (*NotebookFileOutline
 Notebook[{
-Cell[1460, 33, 12241, 215, 70, "Input",ExpressionUUID->"2b86b9e8-2569-4e75-8a15-d2ef7b0988a1"]
+Cell[1460, 33, 13043, 226, 70, "Input",ExpressionUUID->"3ae99058-38b4-4393-ba1e-349dfa598440"]
 }
 ]
 *)
