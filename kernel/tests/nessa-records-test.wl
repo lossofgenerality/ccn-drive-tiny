@@ -119,7 +119,7 @@ driveArrival[a_Association, r_Association] := Module[{t = DateString[TimeZoneCon
   Quiet[CloudPut[<|"time" -> t, "id" -> If[driveIdQ[id], id, "(unknown)"], "name" -> StringTake[driveSafeName[Lookup[a, "name", ""]], UpTo[200]],
      "bytes" -> Lookup[r, "bytes", Null], "outcome" -> If[TrueQ[r["ok"]], "stored", Lookup[r, "error", "failed"]]|>,
     CloudObject[driveRoot <> "/arrivals/" <> StringTake[t, 10] <> "/" <> driveStamp[]], Permissions -> "Private"]]; r];
-driveNessaFingerprint = "f07ec21c8599fda4d93c2f363bf0219deec5cbceb7684c445f71f41e4fabf3b4";
+driveNessaFingerprint = "(withdrawn)";
 driveNessaReaderOK[key_] := StringQ[key] && key =!= "" && Hash[key, "SHA256", "HexString"] === driveNessaFingerprint;
 driveNessaSince[from_] := Module[{now = Now, f = Quiet[DateObject[from]]},
   If[!DateObjectQ[f] || f > now || DateDifference[f, now, "Day"] > Quantity[7, "Days"], now - Quantity[7, "Days"], f]];
@@ -169,7 +169,7 @@ ffDriveKernelSave[] := Module[{base = "AI/freeform/ff/drivekernel/", names = {"d
 driveAccountQ[] := True;
 k1 = "drive-key-1"; R = "test-reader-" <> StringRepeat["z", 40];
 res = {}; tst[n_, v_] := AppendTo[res, n -> TrueQ[v]];
-tst["fingerprint kept", driveNessaFingerprint === "f07ec21c8599fda4d93c2f363bf0219deec5cbceb7684c445f71f41e4fabf3b4"];
+tst["fingerprint kept", driveNessaFingerprint === "(withdrawn)"];
 driveNessaFingerprint = Hash[R, "SHA256", "HexString"];
 cloud["Drive/customers"] = <|"sfx-ray-a" -> <|"sha256" -> Hash[k1, "SHA256", "HexString"], "active" -> True, "added" -> "x"|>, "sfx-ray-b" -> <|"sha256" -> "00", "active" -> False, "added" -> "y"|>|>;
 enc[a_] := BaseEncode[StringToByteArray[ExportString[a, "RawJSON", "Compact" -> True]]];
