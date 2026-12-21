@@ -11,12 +11,13 @@
 1.3. **1.0a3 (10 December 2026):** adds the admin modes used by the web page https://lossofgenerality.github.io/ccn-drive-tiny/keys/ (make, list, stop and start drives with an admin's own key; no notebook). Who may issue drives is set once with `kernel/ccn_drive_admins.nb`.
 1.3a. **1.0a4 (14 December 2026):** a stopped drive can be made again under the same name, with a new key; the old key is refused from then on, and the drive's files stay. An active drive must be stopped first.
 1.3b. **1.0a5 (15 December 2026):** file names outside plain ASCII (Müller, Café, エプロン) are stored under a plain-ASCII form (Muller, Cafe, epuron); before, the Cloud refused them and the file waited for ever.
+1.3d. **1.0a7 (21 December 2026), waiting for release:** for Nessa: every "put" is recorded in `Drive/arrivals/` (drive ID, file name, bytes, outcome; never the key or the file), and mode `nessa_records` (reader key; from..to, at most 7 days; one drive or all) gives the drives, the files that arrived and the refusals, names, sizes and times only. Tests `kernel/tests/nessa-records-test.wl`, 14/14 on the owner's Mac (21 December 2026, 03:40 UTC), every cloud function mocked. After release, in a new notebook closed without saving, signed in to `ccn`: `CloudGet["https://www.wolframcloud.com/obj/ccn/AI/freeform/ff/drivekernel/DriveKernelBundle"]; driveNessaReaderSet["<the reader key>"]`. The 1.0a6 page is kept as `drivekernel-code-1.0a6.md`.
 1.3c. **1.0a6 (15 December 2026):** for the one keys page: a superadmin lists, adds, replaces and removes the people who may issue drives (modes people_list, people_set, people_remove).
 1.4. **It writes:** the functions under `AI/freeform/ff/drivekernel/`, the bundle `AI/freeform/ff/drivekernel/DriveKernelBundle` (private), and the public API `DriveKernel`.
 
 ```wolfram
 (*1*)
-(* id: db62316a-6839-4f0a-9cfa-a40db989e370 · ff_drivekernel · cell 1 of 1 · updated 2026-12-15 05:40 UTC *)
+(* id: db62316a-6839-4f0a-9cfa-a40db989e370 · ff_drivekernel · cell 1 of 1 · updated 2026-12-21 03:40 UTC *)
 (* DriveKernel: the CCN Cloud kernel of CCN Drive Tiny, in account ccn (outside).
    © Computational Classnotes · All rights reserved. No copying or cloning without written permission. (The code keeps its own licence, CC BY-NC-SA 4.0.)
    By Dara O Shayda and Hikari Noor Hoshino (星野ヌール), AI System Programming Laboratory
@@ -45,8 +46,14 @@
    1.0a6 (15 December 2026): one keys page for all keys (owner, 15 December 2026, 05:04): a superadmin lists,
      adds, replaces and removes the people who may issue drives (people_list, people_set with name, key, role,
      prefix; people_remove with name); nobody removes themselves.
-   No mode lists, reads, replaces or deletes a file. Keys are never stored, only their SHA-256. *)
-driveVersion = "1.0a6";
+   1.0a7 (21 December 2026): for Nessa (owner, 21 December 2026, 02:33 "build"): every "put" is recorded in the private
+     object Drive/arrivals/<date>/<time>-<4 hex> (drive ID, file name, bytes, outcome; never the key or the file), refusals
+     included; and mode "nessa_records", called only by the website's AI route with the reader key: the drives (ID and
+     state), the files that arrived and the refusals, from..to (UTC dates, at most 7 days), one drive or all; names, sizes
+     and times only. The reader key is kept only as a derived key in Drive/nessa-reader, set by the owner with
+     driveNessaReaderSet["<key>"] in a new notebook closed without saving.
+   No mode lists, reads, replaces or deletes a file's contents. Keys are never stored, only their SHA-256. *)
+driveVersion = "1.0a7";
 driveRoot = "Drive";
 driveMaxBytes = 10485760;
 driveAccountQ[] := StringStartsQ[First[CloudObject["DriveKernel"]], "https://www.wolframcloud.com/obj/ccn/"];
@@ -60,7 +67,8 @@ driveStamp[] := DateString[TimeZoneConvert[Now, 0], {"Year", "Month", "Day", "-"
 driveFail[msg_String] := <|"ok" -> False, "error" -> msg|>;
 driveShareFolders[dirs_List] := Scan[Quiet[SetPermissions[CloudObject[#], PermissionsGroup["ccn2-insiders"] -> "Read"]] &, dirs];
 driveShareAll[] := Module[{inbox = driveRoot <> "/inbox", ids, stamps}, ids = Quiet[CloudObjects[inbox, "Directory"]]; ids = If[ListQ[ids], ids, {}]; stamps = Join @@ (Replace[Quiet[CloudObjects[#, "Directory"]], Except[_List] -> {}] & /@ ids); If[DirectoryQ[CloudObject[inbox]], driveShareFolders[Join[{inbox}, First /@ ids, First /@ stamps]]]; Length[ids] + Length[stamps]];
-drivePut[a_Association] := Module[{bytes, data, sha, dir, path, obj},
+drivePut[a_Association] := driveArrival[a, drivePutInner[a]];
+drivePutInner[a_Association] := Module[{bytes, data, sha, dir, path, obj},
   If[!driveKeyQ[a["id"], a["key"]], Return[driveFail["refused"]]];
   bytes = If[a["data"] === "", ByteArray[{}], Quiet[BaseDecode[a["data"]]]];
   If[!ByteArrayQ[bytes] && bytes =!= ByteArray[{}], Return[driveFail["data is not base64"]]];
@@ -115,9 +123,41 @@ driveAdminHandle[a_Association] := Module[{adm = driveAdminOK[a["admin"]]},
    "admin_stop", driveAdminSet[adm, a["id"], False], "admin_start", driveAdminSet[adm, a["id"], True],
    "people_list", If[adm["role"] === "superadmin", <|"ok" -> True, "people" -> (<|"name" -> #[[1]], "role" -> #[[2]], "prefix" -> #[[3]], "added" -> #[[4]]|> & /@ driveAdminNames[])|>, driveFail["only a superadmin manages people"]],
    "people_set", drivePeopleSet[adm, a], "people_remove", drivePeopleRemove[adm, a["name"]], _, driveFail["unknown mode"]]];
-driveHandle[a_Association] := Switch[a["mode"], "ping", <|"ok" -> True, "service" -> "DriveKernel", "version" -> driveVersion|>, "put", drivePut[a],
+driveArrival[a_Association, r_Association] := Module[{t = DateString[TimeZoneConvert[Now, 0], "ISODateTime"], id = Lookup[a, "id", ""]},
+  Quiet[CloudPut[<|"time" -> t, "id" -> If[driveIdQ[id], id, "(unknown)"], "name" -> StringTake[driveSafeName[Lookup[a, "name", ""]], UpTo[200]],
+     "bytes" -> Lookup[r, "bytes", Null], "outcome" -> If[TrueQ[r["ok"]], "stored", Lookup[r, "error", "failed"]]|>,
+    CloudObject[driveRoot <> "/arrivals/" <> StringTake[t, 10] <> "/" <> driveStamp[]], Permissions -> "Private"]]; r];
+driveNessaReaderSet[key_String] := Module[{k = driveClean[key]},
+  Which[!driveAccountQ[], "Refused: sign in to ccn first.", StringLength[k] < 32, "Refused: the reader key needs at least 32 characters.",
+   True, CloudPut[<|"dk" -> GenerateDerivedKey[k], "set" -> DateString[TimeZoneConvert[Now, 0], "ISODateTime"]|>, CloudObject[driveRoot <> "/nessa-reader"], Permissions -> "Private"]; "set"]];
+driveNessaReaderOK[key_] := Module[{r = Quiet[CloudGet[CloudObject[driveRoot <> "/nessa-reader"]]], k = driveClean[key]},
+  AssociationQ[r] && KeyExistsQ[r, "dk"] && StringLength[k] >= 32 && TrueQ[Quiet[VerifyDerivedKey[r["dk"], k]]]];
+driveNessaDays[from_, to_] := Module[{ok = StringQ[#] && StringMatchQ[#, RegularExpression["\\d{4}-\\d{2}-\\d{2}"]] &, a, b},
+  If[!ok[from] || !ok[to], Return[$Failed, Module]]; a = DateObject[from, "Day"]; b = DateObject[to, "Day"];
+  If[a > b || QuantityMagnitude[DateDifference[a, b, "Day"]] > 6, Return[$Failed, Module]];
+  DateString[#, "ISODate"] & /@ DateRange[a, b, "Day"]];
+driveStampTime[s_String] := If[StringMatchQ[s, RegularExpression["\\d{8}-\\d{6}.*"]],
+   StringTake[s, {1, 4}] <> "-" <> StringTake[s, {5, 6}] <> "-" <> StringTake[s, {7, 8}] <> "T" <> StringTake[s, {10, 11}] <> ":" <> StringTake[s, {12, 13}] <> ":" <> StringTake[s, {14, 15}] <> "Z", s];
+driveDirNames[path_String] := Replace[Quiet[CloudObjects[CloudObject[path]]], {l_List :> (Last[StringSplit[First[#], "/"]] & /@ l), _ -> {}}];
+driveNessaRecords[a_Association] := Module[{days, one = Lookup[a, "id", ""], drives, ids, files = {}, refusals},
+  If[!driveNessaReaderOK[Lookup[a, "reader", ""]], Return[driveFail["refused"], Module]];
+  days = driveNessaDays[Lookup[a, "from", ""], Lookup[a, "to", ""]];
+  If[days === $Failed, Return[driveFail["from and to are UTC dates (YYYY-MM-DD), at most 7 days apart"], Module]];
+  If[one =!= "" && !driveIdQ[one], Return[driveFail["no such drive"], Module]];
+  drives = SortBy[KeyValueMap[<|"id" -> #1, "active" -> TrueQ[#2["active"]]|> &, driveCustomers[]], #["id"] &];
+  ids = If[one === "", Lookup[drives, "id", {}], {one}];
+  Do[Do[If[MemberQ[StringReplace[days, "-" -> ""], StringTake[stamp, UpTo[8]]],
+      Do[AppendTo[files, <|"drive" -> id, "time" -> driveStampTime[stamp], "name" -> URLDecode[f], "bytes" -> Replace[Quiet[Information[CloudObject[driveRoot <> "/inbox/" <> id <> "/" <> stamp <> "/" <> f], "FileByteCount"]], Except[_Integer] -> Null]|>],
+       {f, driveDirNames[driveRoot <> "/inbox/" <> id <> "/" <> stamp]}]],
+     {stamp, driveDirNames[driveRoot <> "/inbox/" <> id]}], {id, ids}];
+  refusals = Flatten[Table[Replace[Quiet[CloudGet[CloudObject[driveRoot <> "/arrivals/" <> d <> "/" <> n]]], Except[_Association] -> Nothing],
+     {d, days}, {n, driveDirNames[driveRoot <> "/arrivals/" <> d]}]];
+  refusals = Select[refusals, Lookup[#, "outcome", ""] =!= "stored" && (one === "" || Lookup[#, "id", ""] === one) &];
+  <|"ok" -> True, "from" -> First[days], "to" -> Last[days], "drives" -> If[one === "", drives, Select[drives, #["id"] === one &]],
+   "files" -> Take[Reverse[SortBy[files, #["time"] &]], UpTo[300]], "refusals" -> Take[Reverse[SortBy[refusals, #["time"] &]], UpTo[100]]|>];
+driveHandle[a_Association] := Switch[a["mode"], "nessa_records", driveNessaRecords[a], "ping", <|"ok" -> True, "service" -> "DriveKernel", "version" -> driveVersion|>, "put", drivePut[a],
   "admin_list" | "admin_new" | "admin_stop" | "admin_start" | "people_list" | "people_set" | "people_remove", driveAdminHandle[a], _, driveFail["unknown mode"]];
-driveKernel = APIFunction[{"mode" -> "String", "id" -> "String" -> "", "key" -> "String" -> "", "name" -> "String" -> "", "sha256" -> "String" -> "", "data" -> "String" -> "", "admin" -> "String" -> "", "role" -> "String" -> "", "prefix" -> "String" -> ""}, driveHandle[#] &, "JSON"];
+driveKernel = APIFunction[{"mode" -> "String", "id" -> "String" -> "", "key" -> "String" -> "", "name" -> "String" -> "", "sha256" -> "String" -> "", "data" -> "String" -> "", "admin" -> "String" -> "", "role" -> "String" -> "", "prefix" -> "String" -> "", "reader" -> "String" -> "", "from" -> "String" -> "", "to" -> "String" -> ""}, driveHandle[#] &, "JSON"];
 (* the owner only, signed in to ccn: who may issue drives. Keys never stored in the clear. *)
 driveAdminAdd[name_String, key_String, role : ("superadmin" | "admin"), prefix_ : None] := Module[{k = driveClean[key], a},
   Which[!driveAccountQ[], "Refused: sign in to ccn first.",
@@ -127,10 +167,10 @@ driveAdminAdd[name_String, key_String, role : ("superadmin" | "admin"), prefix_ 
    CloudPut[a, CloudObject[driveRoot <> "/admins"], Permissions -> "Private"]; {name, role, Replace[prefix, None -> ""]}]];
 driveAdminRemove[name_String] := Module[{a = driveAdmins[]}, If[!KeyExistsQ[a, name], "Refused: no admin " <> name <> ".", CloudPut[KeyDrop[a, name], CloudObject[driveRoot <> "/admins"], Permissions -> "Private"]; name]];
 driveAdminNames[] := KeyValueMap[{#1, #2["role"], Replace[#2["prefix"], None -> ""], #2["added"]} &, driveAdmins[]];
-ffDriveKernelSave[] := Module[{base = "AI/freeform/ff/drivekernel/", names = {"driveAccountQ", "driveCustomers", "driveIdQ", "driveKeyQ", "driveAscii", "driveSafeName", "driveStamp", "driveFail", "driveShareFolders", "driveShareAll", "drivePut", "driveClean", "driveAdmins", "driveAdminOK", "driveInScope", "driveNewKey", "driveAdminList", "driveAdminNew", "driveAdminSet", "driveAdminAdd", "driveAdminRemove", "driveAdminNames", "drivePeopleSet", "drivePeopleRemove", "driveAdminHandle", "driveHandle"}},
+ffDriveKernelSave[] := Module[{base = "AI/freeform/ff/drivekernel/", names = {"driveAccountQ", "driveCustomers", "driveIdQ", "driveKeyQ", "driveAscii", "driveSafeName", "driveStamp", "driveFail", "driveShareFolders", "driveShareAll", "drivePut", "driveClean", "driveAdmins", "driveAdminOK", "driveInScope", "driveNewKey", "driveAdminList", "driveAdminNew", "driveAdminSet", "driveAdminAdd", "driveAdminRemove", "driveAdminNames", "drivePeopleSet", "drivePeopleRemove", "driveAdminHandle", "driveHandle", "drivePutInner", "driveArrival", "driveNessaReaderSet", "driveNessaReaderOK", "driveNessaDays", "driveStampTime", "driveDirNames", "driveNessaRecords"}},
   If[!driveAccountQ[], Return["Refused: sign in to ccn first (the address must begin https://www.wolframcloud.com/obj/ccn/)."]];
   Scan[CloudSave[Evaluate[Symbol[#]], CloudObject[base <> #]] &, names];
-  CloudSave[{driveVersion, driveRoot, driveMaxBytes, driveQuotes, driveAccountQ, driveCustomers, driveIdQ, driveKeyQ, driveAscii, driveSafeName, driveStamp, driveFail, driveShareFolders, driveShareAll, drivePut, driveClean, driveAdmins, driveAdminOK, driveInScope, driveNewKey, driveAdminList, driveAdminNew, driveAdminSet, driveAdminAdd, driveAdminRemove, driveAdminNames, drivePeopleSet, drivePeopleRemove, driveAdminHandle, driveHandle, driveAdminAdd, driveAdminRemove, driveAdminNames}, CloudObject[base <> "DriveKernelBundle"]];
+  CloudSave[{driveVersion, driveRoot, driveMaxBytes, driveQuotes, driveAccountQ, driveCustomers, driveIdQ, driveKeyQ, driveAscii, driveSafeName, driveStamp, driveFail, driveShareFolders, driveShareAll, drivePut, driveClean, driveAdmins, driveAdminOK, driveInScope, driveNewKey, driveAdminList, driveAdminNew, driveAdminSet, driveAdminAdd, driveAdminRemove, driveAdminNames, drivePeopleSet, drivePeopleRemove, driveAdminHandle, driveHandle, drivePutInner, driveArrival, driveNessaReaderSet, driveNessaReaderOK, driveNessaDays, driveStampTime, driveDirNames, driveNessaRecords, driveAdminAdd, driveAdminRemove, driveAdminNames}, CloudObject[base <> "DriveKernelBundle"]];
   {First[CloudObject[base <> "DriveKernelBundle"]], First[CloudDeploy[driveKernel, CloudObject["DriveKernel"], Permissions -> "Public"]], driveShareAll[]}];
 ffDriveKernelSave[]
 ```
