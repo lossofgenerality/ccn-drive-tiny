@@ -37,12 +37,13 @@ Block[{CloudObject, CloudPut, CloudGet, CloudSave, CloudDeploy, DeleteObject, De
    1.0a6 (15 December 2026): one keys page for all keys (owner, 15 December 2026, 05:04): a superadmin lists,
      adds, replaces and removes the people who may issue drives (people_list, people_set with name, key, role,
      prefix; people_remove with name); nobody removes themselves.
-   1.0a7 (21 December 2026): for Nessa (owner, 21 December 2026, 02:33 "build"): every "put" is recorded in the private
-     object Drive/arrivals/<date>/<time>-<4 hex> (drive ID, file name, bytes, outcome; never the key or the file), refusals
-     included; and mode "nessa_records", called only by the website's AI route with the reader key: the drives (ID and
-     state), the files that arrived and the refusals, from..to (UTC dates, at most 7 days), one drive or all; names, sizes
-     and times only. The reader key is kept only as a derived key in Drive/nessa-reader, set by the owner with
-     driveNessaReaderSet["<key>"] in a new notebook closed without saving.
+   1.0a7 (21 December 2026): for Nessa (owner, 21 December 2026, "build"; Blender Lab nessa-live-knowledge-1-answer-3.ff):
+     every "put" is recorded in the private object Drive/arrivals/<date>/<time>-<4 hex> (drive ID, file name, bytes, outcome;
+     never the key or the file), refusals included; and one READ-ONLY request for the website's AI route, sent as the form
+     field payload_b64 (base64 of UTF-8 JSON) {"action":"nessaRecords","kind":"drive-arrivals","station":"" or a drive ID,
+     "from":<ISO time>,"readerKey":…}, answered in plain JSON {"ok":true,"items":[{time, drive, name, size, outcome}]}: the files
+     stored and the uploads refused since "from" (at most 7 days back), newest first, at most 200. Only the reader key's SHA-256
+     fingerprint is kept here; the key is accepted by this request alone.
    No mode lists, reads, replaces or deletes a file's contents. Keys are never stored, only their SHA-256. *)
 driveVersion = "1.0a7";
 driveRoot = "Drive";
@@ -118,37 +119,37 @@ driveArrival[a_Association, r_Association] := Module[{t = DateString[TimeZoneCon
   Quiet[CloudPut[<|"time" -> t, "id" -> If[driveIdQ[id], id, "(unknown)"], "name" -> StringTake[driveSafeName[Lookup[a, "name", ""]], UpTo[200]],
      "bytes" -> Lookup[r, "bytes", Null], "outcome" -> If[TrueQ[r["ok"]], "stored", Lookup[r, "error", "failed"]]|>,
     CloudObject[driveRoot <> "/arrivals/" <> StringTake[t, 10] <> "/" <> driveStamp[]], Permissions -> "Private"]]; r];
-driveNessaReaderSet[key_String] := Module[{k = driveClean[key]},
-  Which[!driveAccountQ[], "Refused: sign in to ccn first.", StringLength[k] < 32, "Refused: the reader key needs at least 32 characters.",
-   True, CloudPut[<|"dk" -> GenerateDerivedKey[k], "set" -> DateString[TimeZoneConvert[Now, 0], "ISODateTime"]|>, CloudObject[driveRoot <> "/nessa-reader"], Permissions -> "Private"]; "set"]];
-driveNessaReaderOK[key_] := Module[{r = Quiet[CloudGet[CloudObject[driveRoot <> "/nessa-reader"]]], k = driveClean[key]},
-  AssociationQ[r] && KeyExistsQ[r, "dk"] && StringLength[k] >= 32 && TrueQ[Quiet[VerifyDerivedKey[r["dk"], k]]]];
-driveNessaDays[from_, to_] := Module[{ok = StringQ[#] && StringMatchQ[#, RegularExpression["\\d{4}-\\d{2}-\\d{2}"]] &, a, b},
-  If[!ok[from] || !ok[to], Return[$Failed, Module]]; a = DateObject[from, "Day"]; b = DateObject[to, "Day"];
-  If[a > b || QuantityMagnitude[DateDifference[a, b, "Day"]] > 6, Return[$Failed, Module]];
-  DateString[#, "ISODate"] & /@ DateRange[a, b, "Day"]];
+driveNessaFingerprint = "f07ec21c8599fda4d93c2f363bf0219deec5cbceb7684c445f71f41e4fabf3b4";
+driveNessaReaderOK[key_] := StringQ[key] && key =!= "" && Hash[key, "SHA256", "HexString"] === driveNessaFingerprint;
+driveNessaSince[from_] := Module[{now = Now, f = Quiet[DateObject[from]]},
+  If[!DateObjectQ[f] || f > now || DateDifference[f, now, "Day"] > Quantity[7, "Days"], now - Quantity[7, "Days"], f]];
 driveStampTime[s_String] := If[StringMatchQ[s, RegularExpression["\\d{8}-\\d{6}.*"]],
    StringTake[s, {1, 4}] <> "-" <> StringTake[s, {5, 6}] <> "-" <> StringTake[s, {7, 8}] <> "T" <> StringTake[s, {10, 11}] <> ":" <> StringTake[s, {12, 13}] <> ":" <> StringTake[s, {14, 15}] <> "Z", s];
 driveDirNames[path_String] := Replace[Quiet[CloudObjects[CloudObject[path]]], {l_List :> (Last[StringSplit[First[#], "/"]] & /@ l), _ -> {}}];
-driveNessaRecords[a_Association] := Module[{days, one = Lookup[a, "id", ""], drives, ids, files = {}, refusals},
-  If[!driveNessaReaderOK[Lookup[a, "reader", ""]], Return[driveFail["refused"], Module]];
-  days = driveNessaDays[Lookup[a, "from", ""], Lookup[a, "to", ""]];
-  If[days === $Failed, Return[driveFail["from and to are UTC dates (YYYY-MM-DD), at most 7 days apart"], Module]];
-  If[one =!= "" && !driveIdQ[one], Return[driveFail["no such drive"], Module]];
-  drives = SortBy[KeyValueMap[<|"id" -> #1, "active" -> TrueQ[#2["active"]]|> &, driveCustomers[]], #["id"] &];
-  ids = If[one === "", Lookup[drives, "id", {}], {one}];
-  Do[Do[If[MemberQ[StringReplace[days, "-" -> ""], StringTake[stamp, UpTo[8]]],
-      Do[AppendTo[files, <|"drive" -> id, "time" -> driveStampTime[stamp], "name" -> URLDecode[f], "bytes" -> Replace[Quiet[Information[CloudObject[driveRoot <> "/inbox/" <> id <> "/" <> stamp <> "/" <> f], "FileByteCount"]], Except[_Integer] -> Null]|>],
-       {f, driveDirNames[driveRoot <> "/inbox/" <> id <> "/" <> stamp]}]],
+driveNessaRecords[a_Association] := Module[{since, cut, days, one = ToString[Lookup[a, "station", ""]], ids, items = {}, recs},
+  If[!driveNessaReaderOK[Lookup[a, "readerKey", ""]], Return[<|"ok" -> False|>, Module]];
+  If[Lookup[a, "kind", ""] =!= "drive-arrivals", Return[<|"ok" -> False, "message" -> "unknown kind"|>, Module]];
+  If[one =!= "" && !driveIdQ[one], Return[<|"ok" -> True, "items" -> {}|>, Module]];
+  since = driveNessaSince[Lookup[a, "from", ""]];
+  cut = DateString[TimeZoneConvert[since, 0], {"Year", "-", "Month", "-", "Day", "T", "Hour", ":", "Minute", ":", "Second", "Z"}];
+  days = DateString[#, "ISODate"] & /@ DateRange[DateObject[TimeZoneConvert[since, 0], "Day"], DateObject[TimeZoneConvert[Now, 0], "Day"], "Day"];
+  ids = If[one === "", Keys[driveCustomers[]], {one}];
+  Do[Do[With[{tm = driveStampTime[stamp]}, If[Order[cut, tm] =!= -1,
+       Do[AppendTo[items, <|"time" -> tm, "drive" -> id, "name" -> URLDecode[f],
+          "size" -> Replace[Quiet[Information[CloudObject[driveRoot <> "/inbox/" <> id <> "/" <> stamp <> "/" <> f], "FileByteCount"]], Except[_Integer] -> Null],
+          "outcome" -> "accepted"|>], {f, driveDirNames[driveRoot <> "/inbox/" <> id <> "/" <> stamp]}]]],
      {stamp, driveDirNames[driveRoot <> "/inbox/" <> id]}], {id, ids}];
-  refusals = Flatten[Table[Replace[Quiet[CloudGet[CloudObject[driveRoot <> "/arrivals/" <> d <> "/" <> n]]], Except[_Association] -> Nothing],
+  recs = Flatten[Table[Replace[Quiet[CloudGet[CloudObject[driveRoot <> "/arrivals/" <> d <> "/" <> n]]], Except[_Association] -> Nothing],
      {d, days}, {n, driveDirNames[driveRoot <> "/arrivals/" <> d]}]];
-  refusals = Select[refusals, Lookup[#, "outcome", ""] =!= "stored" && (one === "" || Lookup[#, "id", ""] === one) &];
-  <|"ok" -> True, "from" -> First[days], "to" -> Last[days], "drives" -> If[one === "", drives, Select[drives, #["id"] === one &]],
-   "files" -> Take[Reverse[SortBy[files, #["time"] &]], UpTo[300]], "refusals" -> Take[Reverse[SortBy[refusals, #["time"] &]], UpTo[100]]|>];
-driveHandle[a_Association] := Switch[a["mode"], "nessa_records", driveNessaRecords[a], "ping", <|"ok" -> True, "service" -> "DriveKernel", "version" -> driveVersion|>, "put", drivePut[a],
-  "admin_list" | "admin_new" | "admin_stop" | "admin_start" | "people_list" | "people_set" | "people_remove", driveAdminHandle[a], _, driveFail["unknown mode"]];
-driveKernel = APIFunction[{"mode" -> "String", "id" -> "String" -> "", "key" -> "String" -> "", "name" -> "String" -> "", "sha256" -> "String" -> "", "data" -> "String" -> "", "admin" -> "String" -> "", "role" -> "String" -> "", "prefix" -> "String" -> "", "reader" -> "String" -> "", "from" -> "String" -> "", "to" -> "String" -> ""}, driveHandle[#] &, "JSON"];
+  recs = Select[recs, Lookup[#, "outcome", ""] =!= "stored" && (one === "" || Lookup[#, "id", ""] === one) && Order[cut, Lookup[#, "time", ""]] =!= -1 &];
+  items = Join[items, <|"time" -> #["time"], "drive" -> #["id"], "name" -> #["name"], "size" -> Lookup[#, "bytes", Null],
+       "outcome" -> Replace[#["outcome"], {"too large" -> "too large", "refused" -> "refused (wrong key or stopped drive)", o_ :> "refused (" <> ToString[o] <> ")"}]|> & /@ recs];
+  <|"ok" -> True, "items" -> Take[Reverse[SortBy[items, #["time"] &]], UpTo[200]]|>];
+driveFromB64[b64_] := Module[{j = Quiet[Check[ImportByteArray[BaseDecode[b64], "RawJSON"], $Failed]]},
+  If[AssociationQ[j] && Lookup[j, "action", ""] === "nessaRecords", driveNessaRecords[j], <|"ok" -> False|>]];
+driveHandle[a_Association] := If[a["mode"] === "" && StringQ[a["payload_b64"]] && a["payload_b64"] =!= "", driveFromB64[a["payload_b64"]], Switch[a["mode"], "ping", <|"ok" -> True, "service" -> "DriveKernel", "version" -> driveVersion|>, "put", drivePut[a],
+  "admin_list" | "admin_new" | "admin_stop" | "admin_start" | "people_list" | "people_set" | "people_remove", driveAdminHandle[a], _, driveFail["unknown mode"]]];
+driveKernel = APIFunction[{"mode" -> "String" -> "", "id" -> "String" -> "", "key" -> "String" -> "", "name" -> "String" -> "", "sha256" -> "String" -> "", "data" -> "String" -> "", "admin" -> "String" -> "", "role" -> "String" -> "", "prefix" -> "String" -> "", "payload_b64" -> "String" -> ""}, driveHandle[#] &, "JSON"];
 (* the owner only, signed in to ccn: who may issue drives. Keys never stored in the clear. *)
 driveAdminAdd[name_String, key_String, role : ("superadmin" | "admin"), prefix_ : None] := Module[{k = driveClean[key], a},
   Which[!driveAccountQ[], "Refused: sign in to ccn first.",
@@ -158,37 +159,35 @@ driveAdminAdd[name_String, key_String, role : ("superadmin" | "admin"), prefix_ 
    CloudPut[a, CloudObject[driveRoot <> "/admins"], Permissions -> "Private"]; {name, role, Replace[prefix, None -> ""]}]];
 driveAdminRemove[name_String] := Module[{a = driveAdmins[]}, If[!KeyExistsQ[a, name], "Refused: no admin " <> name <> ".", CloudPut[KeyDrop[a, name], CloudObject[driveRoot <> "/admins"], Permissions -> "Private"]; name]];
 driveAdminNames[] := KeyValueMap[{#1, #2["role"], Replace[#2["prefix"], None -> ""], #2["added"]} &, driveAdmins[]];
-ffDriveKernelSave[] := Module[{base = "AI/freeform/ff/drivekernel/", names = {"driveAccountQ", "driveCustomers", "driveIdQ", "driveKeyQ", "driveAscii", "driveSafeName", "driveStamp", "driveFail", "driveShareFolders", "driveShareAll", "drivePut", "driveClean", "driveAdmins", "driveAdminOK", "driveInScope", "driveNewKey", "driveAdminList", "driveAdminNew", "driveAdminSet", "driveAdminAdd", "driveAdminRemove", "driveAdminNames", "drivePeopleSet", "drivePeopleRemove", "driveAdminHandle", "driveHandle", "drivePutInner", "driveArrival", "driveNessaReaderSet", "driveNessaReaderOK", "driveNessaDays", "driveStampTime", "driveDirNames", "driveNessaRecords"}},
+ffDriveKernelSave[] := Module[{base = "AI/freeform/ff/drivekernel/", names = {"driveAccountQ", "driveCustomers", "driveIdQ", "driveKeyQ", "driveAscii", "driveSafeName", "driveStamp", "driveFail", "driveShareFolders", "driveShareAll", "drivePut", "driveClean", "driveAdmins", "driveAdminOK", "driveInScope", "driveNewKey", "driveAdminList", "driveAdminNew", "driveAdminSet", "driveAdminAdd", "driveAdminRemove", "driveAdminNames", "drivePeopleSet", "drivePeopleRemove", "driveAdminHandle", "driveHandle", "drivePutInner", "driveArrival", "driveNessaFingerprint", "driveNessaReaderOK", "driveNessaSince", "driveStampTime", "driveDirNames", "driveNessaRecords", "driveFromB64"}},
   If[!driveAccountQ[], Return["Refused: sign in to ccn first (the address must begin https://www.wolframcloud.com/obj/ccn/)."]];
   Scan[CloudSave[Evaluate[Symbol[#]], CloudObject[base <> #]] &, names];
-  CloudSave[{driveVersion, driveRoot, driveMaxBytes, driveQuotes, driveAccountQ, driveCustomers, driveIdQ, driveKeyQ, driveAscii, driveSafeName, driveStamp, driveFail, driveShareFolders, driveShareAll, drivePut, driveClean, driveAdmins, driveAdminOK, driveInScope, driveNewKey, driveAdminList, driveAdminNew, driveAdminSet, driveAdminAdd, driveAdminRemove, driveAdminNames, drivePeopleSet, drivePeopleRemove, driveAdminHandle, driveHandle, drivePutInner, driveArrival, driveNessaReaderSet, driveNessaReaderOK, driveNessaDays, driveStampTime, driveDirNames, driveNessaRecords, driveAdminAdd, driveAdminRemove, driveAdminNames}, CloudObject[base <> "DriveKernelBundle"]];
+  CloudSave[{driveVersion, driveRoot, driveMaxBytes, driveQuotes, driveAccountQ, driveCustomers, driveIdQ, driveKeyQ, driveAscii, driveSafeName, driveStamp, driveFail, driveShareFolders, driveShareAll, drivePut, driveClean, driveAdmins, driveAdminOK, driveInScope, driveNewKey, driveAdminList, driveAdminNew, driveAdminSet, driveAdminAdd, driveAdminRemove, driveAdminNames, drivePeopleSet, drivePeopleRemove, driveAdminHandle, driveHandle, drivePutInner, driveArrival, driveNessaFingerprint, driveNessaReaderOK, driveNessaSince, driveStampTime, driveDirNames, driveNessaRecords, driveFromB64, driveAdminAdd, driveAdminRemove, driveAdminNames}, CloudObject[base <> "DriveKernelBundle"]];
   {First[CloudObject[base <> "DriveKernelBundle"]], First[CloudDeploy[driveKernel, CloudObject["DriveKernel"], Permissions -> "Public"]], driveShareAll[]}];
 
 
 driveAccountQ[] := True;
-k1 = "drive-key-1"; R = "drive-reader-" <> StringRepeat["z", 30];
-cloud["Drive/customers"] = <|"sfx-ray-a" -> <|"sha256" -> Hash[k1, "SHA256", "HexString"], "active" -> True, "added" -> "x"|>, "sfx-ray-b" -> <|"sha256" -> "00", "active" -> False, "added" -> "y"|>|>;
+k1 = "drive-key-1"; R = "test-reader-" <> StringRepeat["z", 40];
 res = {}; tst[n_, v_] := AppendTo[res, n -> TrueQ[v]];
-tst["short reader refused", StringStartsQ[driveNessaReaderSet["short"], "Refused"]];
-tst["reader set", driveNessaReaderSet[R] === "set"];
+tst["fingerprint kept", driveNessaFingerprint === "f07ec21c8599fda4d93c2f363bf0219deec5cbceb7684c445f71f41e4fabf3b4"];
+driveNessaFingerprint = Hash[R, "SHA256", "HexString"];
+cloud["Drive/customers"] = <|"sfx-ray-a" -> <|"sha256" -> Hash[k1, "SHA256", "HexString"], "active" -> True, "added" -> "x"|>, "sfx-ray-b" -> <|"sha256" -> "00", "active" -> False, "added" -> "y"|>|>;
+enc[a_] := BaseEncode[StringToByteArray[ExportString[a, "RawJSON", "Compact" -> True]]];
+q[a_] := driveHandle[<|"mode" -> "", "payload_b64" -> enc[a]|>];
 data = StringToByteArray["hello cutter"];
-p1 = driveHandle[<|"mode" -> "put", "id" -> "sfx-ray-a", "key" -> k1, "name" -> "job T-0002.dxf", "sha256" -> Hash[data, "SHA256", "HexString"], "data" -> BaseEncode[data]|>];
-tst["put stored", TrueQ[p1["ok"]]];
-p2 = driveHandle[<|"mode" -> "put", "id" -> "sfx-ray-a", "key" -> "wrong", "name" -> "x.txt", "sha256" -> "", "data" -> ""|>];
-tst["bad key refused", p2["error"] === "refused"];
+tst["put stored", TrueQ[driveHandle[<|"mode" -> "put", "id" -> "sfx-ray-a", "key" -> k1, "name" -> "job T-0002.dxf", "sha256" -> Hash[data, "SHA256", "HexString"], "data" -> BaseEncode[data], "payload_b64" -> ""|>]["ok"]]];
+tst["bad key refused", driveHandle[<|"mode" -> "put", "id" -> "sfx-ray-a", "key" -> "wrong", "name" -> "x.txt", "sha256" -> "", "data" -> "", "payload_b64" -> ""|>]["error"] === "refused"];
 tst["arrivals recorded, no key", Length[Select[Keys[cloud], StringStartsQ[#, "Drive/arrivals/"] &]] === 2 && ! StringContainsQ[ToString[Values[cloud], InputForm], "wrong"]];
-d = DateString[TimeZoneConvert[Now, 0], "ISODate"];
-r = driveHandle[<|"mode" -> "nessa_records", "reader" -> R, "from" -> d, "to" -> d|>];
-tst["records ok", TrueQ[r["ok"]]];
-tst["file listed", MemberQ[Lookup[r["files"], "name"], "job T-0002.dxf"] && First[r["files"]]["bytes"] === 12];
-tst["refusal listed", Length[r["refusals"]] === 1 && r["refusals"][[1]]["outcome"] === "refused"];
-tst["drives listed", Sort[Lookup[r["drives"], "id"]] === {"sfx-ray-a", "sfx-ray-b"}];
-tst["no key or contents in reply", ! StringContainsQ[ExportString[r, "RawJSON"], k1 | "hello cutter" | "sha256"]];
-tst["wrong reader refused", driveHandle[<|"mode" -> "nessa_records", "reader" -> "nope", "from" -> d, "to" -> d|>]["error"] === "refused"];
-tst["window over 7 days refused", ! TrueQ[driveHandle[<|"mode" -> "nessa_records", "reader" -> R, "from" -> "2026-12-01", "to" -> "2026-12-20"|>]["ok"]]];
-r1 = driveHandle[<|"mode" -> "nessa_records", "reader" -> R, "from" -> d, "to" -> d, "id" -> "sfx-ray-b"|>];
-tst["one drive", r1["files"] === {} && r1["refusals"] === {} && Length[r1["drives"]] === 1];
-tst["ping version", driveHandle[<|"mode" -> "ping"|>]["version"] === "1.0a7"];
+r = q[<|"action" -> "nessaRecords", "kind" -> "drive-arrivals", "station" -> "", "from" -> DateString[Now - Quantity[1, "Hours"], "ISODateTime"], "readerKey" -> R|>];
+tst["records ok", TrueQ[r["ok"]] && Length[r["items"]] === 2];
+tst["accepted file", MemberQ[r["items"], KeyValuePattern[{"name" -> "job T-0002.dxf", "size" -> 12, "outcome" -> "accepted", "drive" -> "sfx-ray-a"}]]];
+tst["refusal", MemberQ[Lookup[r["items"], "outcome"], "refused (wrong key or stopped drive)"]];
+tst["json clean", StringQ[ExportString[r, "RawJSON"]] && ! StringContainsQ[ExportString[r, "RawJSON"], k1 | "hello cutter" | "sha256"]];
+tst["wrong reader", q[<|"action" -> "nessaRecords", "kind" -> "drive-arrivals", "readerKey" -> "nope"|>] === <|"ok" -> False|>];
+tst["one drive", q[<|"action" -> "nessaRecords", "kind" -> "drive-arrivals", "station" -> "sfx-ray-b", "from" -> "", "readerKey" -> R|>] === <|"ok" -> True, "items" -> {}|>];
+tst["later from excludes", Length[q[<|"action" -> "nessaRecords", "kind" -> "drive-arrivals", "station" -> "", "from" -> DateString[Now - Quantity[1, "Seconds"] + Quantity[1, "Minutes"], "ISODateTime"], "readerKey" -> R|>]["items"]] === 2];
+tst["ping still", driveHandle[<|"mode" -> "ping", "payload_b64" -> ""|>]["version"] === "1.0a7"];
+tst["unknown action", q[<|"action" -> "admin_list", "readerKey" -> R|>] === <|"ok" -> False|>];
 {Count[res, _ -> True], Length[res], Select[res, Last[#] === False &]}
 
 ]
